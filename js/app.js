@@ -321,6 +321,7 @@ function applyBoot(b) {
   S.settings = b.settings; S.aturanIru = b.aturanIru; S.refs = b.refs; S.org = b.org; S.data = b.data; S.permMatrix = b.permMatrix;
   S.pref = Object.assign({ widgets: null, theme: null }, b.pref || {});
   S.fitur = b.fitur || {}; S.kontak = b.kontak || {}; S.dv = b.dv || '';
+  S.berkasKurang = b.berkasKurang || [];
   S.peran = b.peran || [{ role: b.role, unit: (b.me || {}).id_unit_kerja || '', utama: true }]; S.peranUtama = b.peranUtama || b.role;
   if (b.settings) { KIRA.nama = b.settings.cs_nama || KIRA.nama; KIRA.kepanjangan = b.settings.cs_kepanjangan || KIRA.kepanjangan; setTimeout(() => kiraSegarkan(b.settings.cs_logo_versi || ''), 1500); }
   if (b.izin) INFO.izin = b.izin; if (b.roles) Object.assign(ROLE, b.roles);
@@ -1032,6 +1033,7 @@ VIEWS.dashboard = {
     const q = myQueue();
     const dueDate = tenggatPeriode(per, S.settings.tenggat_hari);
     const W = [];
+    if ((S.berkasKurang || []).length) W.push(`<div class="alert a-bad c12" role="alert">${ic('alert')}<div><b>Server belum lengkap diperbarui.</b> Berkas Apps Script berikut masih versi lama atau belum ada: <b>${S.berkasKurang.map(esc).join(', ')}</b>. Ganti isinya dengan berkas dari zip versi ${esc(APP_INFO.versi)}, simpan, lalu <b>Deploy → Kelola deployment → Versi baru</b>.</div></div>`);
     const opts = `<div class="card c12 no-print" style="padding:12px"><div class="row">
       <label class="sr-only" for="d-unit">Unit kerja</label><select class="in" id="d-unit" style="width:auto"><option value="">Semua unit kerja</option>${units.map(u => `<option value="${u.id}" ${f.unit === u.id ? 'selected' : ''}>${esc(u.kode)} — ${esc(u.nama)}</option>`).join('')}</select>
       <label class="sr-only" for="d-jenis">Jenis</label><select class="in" id="d-jenis" style="width:auto"><option value="">Semua jenis</option><option value="KINERJA" ${f.jenis === 'KINERJA' ? 'selected' : ''}>Kinerja</option><option value="INSIDENTIL" ${f.jenis === 'INSIDENTIL' ? 'selected' : ''}>Insidentil</option></select>
@@ -1378,12 +1380,13 @@ VIEWS.risiko = {
     const pg = ctxPiagam();
     if (!pg) return pageHead('Daftar Risiko') + `<div class="card">${emptyState('Belum ada piagam. Buat Piagam Risiko terlebih dahulu.', 'file', `<button class="btn pri" onclick="go('piagam')">Ke Piagam Risiko</button>`)}</div>`;
     const canAdd = has('risiko.tambah') && (canManageUpr(pg.id_upr) || (pg.id_upr === S.me.id_upr && isUnitRole()));
-    const sasNo = S.data.sasaran.filter(s => s.id_piagam === pg.id && aktif(s) && !S.data.risiko.some(r => r.id_sasaran === s.id && r.jenis === 'KINERJA' && aktif(r)));
+    const sasBerisiko = new Set((S.org && S.org.sasaran_berisiko) || []);       // dari server: seluruh unit kerja UPR (Operator/PPB hanya melihat risiko bidangnya)
+    const sasNo = S.data.sasaran.filter(s => s.id_piagam === pg.id && aktif(s) && !sasBerisiko.has(s.id) && !S.data.risiko.some(r => r.id_sasaran === s.id && r.jenis === 'KINERJA' && aktif(r)));
     const rows = () => { const all = S.data.risiko.filter(r => r.id_piagam === pg.id); const pr = prioSort(all.filter(r => r.jenis === 'KINERJA' && aktif(r))); pr.forEach((r, i) => r._prio = i + 1); return all; };
     const lvls = S.refs.level.slice().sort(by('urutan')), bulanOn = store.get('rk-bulan', true);
     return pageHead('Daftar Risiko', `Piagam ${esc(pg.nomor)} · ${esc(uprName(pg.id_upr))} ${pill(pg.status)}`,
       canAdd ? `<button class="btn pri" id="rk-k" ${pg.status !== 'DRAF' ? 'title="Piagam berlaku: tambah risiko kinerja melalui adendum" disabled' : ''}>${ic('plus')} Risiko Kinerja</button><button class="btn" id="rk-i">${ic('plus')} Risiko Insidentil</button>` : '') +
-      (sasNo.length ? `<div class="alert a-warn">${ic('alert')}<div>Sasaran tanpa risiko kinerja: ${sasNo.map(s => esc(s.nomor + '. ' + s.nama)).join('; ')}.</div></div>` : '') +
+      (sasNo.length ? `<div class="alert a-warn">${ic('alert')}<div>Sasaran yang belum memiliki risiko kinerja di seluruh unit kerja ${esc((D.upr[pg.id_upr] || {}).nama || 'UPR ini')}: ${sasNo.map(s => esc(s.nomor + '. ' + s.nama)).join('; ')}.</div></div>` : '') +
       `<div class="card">${table('rk', { rows, onRow: id => go('risikoDetail', { id }), exportName: 'Daftar_Risiko', sort: '_prio', ph: 'Cari nomor, pernyataan…',
         tools: `<button class="btn sm" id="rk-bln" aria-pressed="${bulanOn}" title="Tampilkan/sembunyikan besaran risiko Januari–Desember">${ic(bulanOn ? 'eyeoff' : 'eye', 'sm')} ${bulanOn ? 'Sembunyikan' : 'Tampilkan'} besaran bulanan</button>`,
         filters: [{ k: 'jenis', l: 'Jenis', opts: [['KINERJA', 'Kinerja'], ['INSIDENTIL', 'Insidentil']] }, { k: 'arah', l: 'Arah', opts: [['DOWNSIDE', 'Downside'], ['UPSIDE', 'Upside']] },
@@ -3117,3 +3120,4 @@ const _niat = {};
   const id = b.dataset.nav, f = PREFETCH[id]; if (!f || Date.now() - (_niat[id] || 0) < 30000) return;
   _niat[id] = Date.now(); (f() || []).forEach(x => Q(x[0], ...(x[1] || [])).catch(() => { }));
 }, { passive: true }));
+

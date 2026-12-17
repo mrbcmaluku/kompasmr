@@ -1,6 +1,6 @@
 /* KOMPAS MR — service worker: aset statis cache-dulu + segarkan di latar.
    Permintaan ke Google Apps Script (data) TIDAK PERNAH di-cache. VERSI dinaikkan otomatis oleh tools/build.js. */
-const VERSI = 'kompasmr-2.1.0-29daadec';
+const VERSI = 'kompasmr-2.1.0-67aa4e44';
 const ASET = ['./', './index.html', './verifikasi.html', './css/style.css', './js/config.js', './js/shared.js', './js/ai-setup.js', './js/app.js',
   './manifest.json', './img/icon-192.png', './img/icon-512.png', './img/favicon.png', './img/logo-bc.png', './img/logo-kemenkeu.png', './img/kira.webp', './img/kira-avatar.webp'];
 
