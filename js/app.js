@@ -1,4 +1,4 @@
-/* KOMPAS MR v2.1.0 — frontend SPA (GitHub Pages). Sumber: src/*.js, dirakit tools/build.js. */
+/* KOMPAS MR v2.0.0 — frontend SPA (GitHub Pages). Sumber: src/*.js, dirakit tools/build.js. */
 'use strict';
 /* ===== 01_core.js ===== */
 /* =====================================================================
@@ -84,7 +84,7 @@ const ICONS = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>', trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
-  up: '<path d="M18 15l-6-6-6 6"/>', chevron: '<path d="M9 6l6 6-6 6"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.1M6.6 6.6A17.4 17.4 0 002 12s3.6 7 10 7a9.9 9.9 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+  up: '<path d="M18 15l-6-6-6 6"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.info}</svg>`;
 
@@ -134,17 +134,17 @@ function confirmBox({ title, message, ok = 'Lanjutkan', danger = false, input = 
 
 /* ---------- Klien REST API (fetch POST text/plain → tanpa preflight CORS) ---------- */
 const S = { token: null, ready: false, ui: store.get('ui', {}), activity: Date.now(), lastSync: null, pending: 0, dv: '' };
-const PUBLIK = { apiKira: 1, apiCaptcha: 1, apiLogin: 1, apiForgot: 1, apiResetPassword: 1 };
+const PUBLIK = { apiCaptcha: 1, apiLogin: 1, apiForgot: 1, apiResetPassword: 1 };
 /** Aksi baca: boleh diulang otomatis saat jaringan gagal & digabung dalam satu batch. */
-const BACA = new Set(['apiKira', 'apiEmailInfo', 'apiCaptcha', 'apiBootstrap', 'apiSync', 'apiImpact', 'apiCheckLevels', 'apiAudit', 'apiEmailQueue', 'apiSystemInfo', 'apiDownload',
+const BACA = new Set(['apiCaptcha', 'apiBootstrap', 'apiSync', 'apiImpact', 'apiCheckLevels', 'apiAudit', 'apiEmailQueue', 'apiSystemInfo', 'apiDownload',
   'apiDataInfo', 'apiDataPindai', 'apiDataLog', 'apiDataEkspor', 'apiNotifInfo', 'apiNotifAntrean', 'apiBlastList', 'apiCrmList', 'apiCrmInteraksi',
   'apiDokTemplateList', 'apiDokList', 'apiDokUnduh', 'ai.list', 'ai.katalog', 'apiCsInfo', 'apiCsPengetahuan', 'apiCsLog']);
-const BATCHABLE = new Set(['apiEmailInfo', 'apiImpact', 'apiCheckLevels', 'apiSystemInfo', 'apiEmailQueue', 'apiDataInfo', 'apiDataLog', 'apiNotifInfo', 'apiNotifAntrean',
+const BATCHABLE = new Set(['apiImpact', 'apiCheckLevels', 'apiSystemInfo', 'apiEmailQueue', 'apiDataInfo', 'apiDataLog', 'apiNotifInfo', 'apiNotifAntrean',
   'apiBlastList', 'apiCrmList', 'apiDokTemplateList', 'apiDokList', 'ai.list', 'ai.katalog', 'apiCsInfo', 'apiCsPengetahuan', 'apiCsLog']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Batas waktu per aksi (aksi berat di server butuh lebih lama dari 60 detik). */
 const BATAS_MS = { apiDataImpor: 340000, apiDataPindai: 300000, apiDataEkspor: 120000, apiDokTerbit: 200000, apiDokTemplateSimpan: 120000, apiDokTemplatePindai: 120000,
-  apiExportPptx: 200000, apiRenderPdf: 120000, apiCsTanya: 90000, apiAiJelaskan: 90000, apiAiPemantauan: 90000, 'ai.model': 90000, 'ai.uji': 90000, apiNotifProses: 90000, apiKiraSimpan: 60000, apiEmailKuras: 60000, apiEmailUji: 60000, apiCrmCekWa: 90000, apiBackupNow: 120000 };
+  apiExportPptx: 200000, apiRenderPdf: 120000, apiCsTanya: 90000, apiAiJelaskan: 90000, 'ai.model': 90000, 'ai.uji': 90000, apiNotifProses: 90000, apiCrmCekWa: 90000, apiBackupNow: 120000 };
 const Net = {
   lastMs: 0, putus: false,
   async kirim(body, { bg = false, coba = 0, batasMs = 60000 } = {}) {
@@ -178,7 +178,6 @@ function terimaRespons(res, fn) {
   if (res.ms != null) Net.lastMs = res.ms;
   if (res.tokenBaru && S.token) { S.token = res.tokenBaru; Sesi.simpanToken(); }
   if (res.nq > 0) kurasNotif();
-  if (res.nqe > 0) kurasEmail();
   if (!res.success) {
     if (res.kodeError === 'SESI' && S.token && fn !== 'apiLogin') sessionEnded(res.message);
     throw Object.assign(new Error(res.message || 'Terjadi kesalahan.'), { kode: res.kodeError, percobaan: res.percobaan });
@@ -242,7 +241,6 @@ async function apiTulis(fn, args, baca = []) {
 }
 /** Baca dengan cache SWR 30 detik per sesi (halaman administrasi yang memanggil server). */
 const QC = {}, QI = {};
-function QCbuangSemua() { Object.keys(QC).forEach(k => delete QC[k]); }
 function Q(fn, ...args) {
   const k = fn + '|' + JSON.stringify(args), e = QC[k];
   if (e && Date.now() - e.t < 30000 && !e.basi) return Promise.resolve(e.d);
@@ -252,7 +250,6 @@ function Q(fn, ...args) {
 }
 const QCbuang = (awal) => Object.keys(QC).forEach(k => { if (!awal || k.startsWith(awal)) delete QC[k]; });
 const kurasNotif = debounce(() => { apiLangsung('apiNotifKuras', [], { bg: true }).catch(() => { }); }, 800);
-const kurasEmail = debounce(() => { apiLangsung('apiEmailKuras', [], { bg: true }).catch(() => { }); }, 1200);
 /** Mengunci tombol selama proses (cegah klik ganda) dan menampilkan galat sebagai toast. */
 async function act(btn, fn, okMsg) {
   if (btn && btn.dataset.busy) return;
@@ -302,28 +299,11 @@ const STATUS_INFO = {
 const pill = (s, label) => { const i = STATUS_INFO[s] || [s || '–', 'p-grey']; return `<span class="pill ${i[1]}">${esc(label || i[0])}</span>`; };
 const D = {}; // indeks: D.risiko[id] dst.
 
-/* ---------- Identitas asisten virtual (KIRA) ---------- */
-const KIRA = Object.assign({ nama: 'KIRA', kepanjangan: 'Kompas Intelligent Risk Assistant', logo: '', avatar: '', versi: '', t: 0 }, store.get('kira', {}));
-const kiraLogo = () => KIRA.logo || './img/kira.webp', kiraAvatar = () => KIRA.avatar || './img/kira-avatar.webp';
-function kiraTerapkan() {
-  $$('img[data-kira-logo]').forEach(i => { i.src = kiraLogo(); i.alt = KIRA.nama + ' — ' + KIRA.kepanjangan; });
-  $$('img[data-kira-avatar]').forEach(i => { i.src = kiraAvatar(); i.alt = KIRA.nama; });
-  $$('[data-kira-nama]').forEach(e => { e.textContent = KIRA.nama; });
-  $$('[data-kira-kep]').forEach(e => { e.textContent = KIRA.kepanjangan; });
-}
-/** Ambil gambar asisten bila versinya berubah (bootstrap membawa versi; halaman masuk menyegarkan tiap 6 jam). */
-async function kiraSegarkan(versi, paksa) {
-  if (!paksa && versi !== undefined && versi === KIRA.versi && KIRA.t) return;
-  try { const k = await apiLangsung('apiKira', [], { bg: true }); Object.assign(KIRA, k, { t: Date.now() }); store.set('kira', KIRA); kiraTerapkan(); } catch (e) { }
-}
 function applyBoot(b) {
   S.me = b.me; S.role = b.role; S.tingkat = b.tingkat; S.perms = b.perms; S.deleg = b.deleg || []; S.anak = b.anak || [];
   S.settings = b.settings; S.aturanIru = b.aturanIru; S.refs = b.refs; S.org = b.org; S.data = b.data; S.permMatrix = b.permMatrix;
   S.pref = Object.assign({ widgets: null, theme: null }, b.pref || {});
   S.fitur = b.fitur || {}; S.kontak = b.kontak || {}; S.dv = b.dv || '';
-  S.berkasKurang = b.berkasKurang || [];
-  S.peran = b.peran || [{ role: b.role, unit: (b.me || {}).id_unit_kerja || '', utama: true }]; S.peranUtama = b.peranUtama || b.role;
-  if (b.settings) { KIRA.nama = b.settings.cs_nama || KIRA.nama; KIRA.kepanjangan = b.settings.cs_kepanjangan || KIRA.kepanjangan; setTimeout(() => kiraSegarkan(b.settings.cs_logo_versi || ''), 1500); }
   if (b.izin) INFO.izin = b.izin; if (b.roles) Object.assign(ROLE, b.roles);
   S.lastSync = b.serverTime || S.serverTime;
   reindex();
@@ -345,7 +325,7 @@ const group = (arr, k) => { const o = {}; (arr || []).forEach(r => { (o[r[k]] = 
 function merge(table, rows) {
   if (!rows) return;
   rows = Array.isArray(rows) ? rows : [rows];
-  const arr = S.data[table] || (S.org[table] = S.org[table] || []);   // tabel organisasi (pengguna, upr, unit_kerja, peran_pengguna) ada di S.org
+  const arr = S.data[table];
   rows.forEach(r => {
     if (!r || !r.id) return;
     const i = arr.findIndex(x => x.id === r.id || (r._tmp && x.id === r._tmp));
@@ -394,9 +374,6 @@ function riskIruStatus(r, upTo) {
 }
 const needsMit = r => r.jenis === 'KINERJA' && Number(r.skor) >= 12;
 const iruIncomplete = r => needsMit(r) && !(D.iruBy[r.id] || []).some(aktif);
-/** Syarat IRU & Manual IRU sebelum pemantauan (aturan sama dengan server, lihat Shared.gs). */
-const iruCek = r => cekIruPemantauan(official(r) || r, D.iruBy[r.id] || [], (S.settings || {}).iru_wajib_pemantauan || 'WAJIB');
-const iruBolehTambah = r => r.jenis === 'KINERJA' && (Number(r.skor) >= 12 || r.iru_opsional === 'YA' || (S.settings || {}).iru_wajib_pemantauan === 'SEMUA');
 function prioSort(list) {
   const urut = id => D.ref[id] ? Number(D.ref[id].urutan) || 99 : 99;
   return list.slice().sort((a, b) =>
@@ -512,10 +489,7 @@ function authFrame(inner) {
   $('#app').hidden = true; const a = $('#auth'); a.hidden = false;
   a.innerHTML = `<div class="auth"><section class="auth-hero"><div><div class="logos"><span class="logo-box">${logoHtml('kemenkeu')}</span><span class="logo-box">${logoHtml('bc')}</span></div>
     <h1>KOMPAS MR</h1><p class="sub">Kolaborasi Monitoring Pengendalian dan Aksi Strategis Manajemen Risiko — ${esc(INFO.nama ? 'Kanwil DJBC Maluku dan satuan kerja di bawahnya' : '')}</p></div>
-    <figure class="kira-hero"><img data-kira-logo src="${attr(kiraLogo())}" alt="${attr(KIRA.nama + ' — ' + KIRA.kepanjangan)}" width="560" height="560" decoding="async">
-      <figcaption><b data-kira-nama>${esc(KIRA.nama)}</b><span data-kira-kep>${esc(KIRA.kepanjangan)}</span><small>Asisten virtual KOMPAS MR — siap membantu setelah Anda masuk.</small></figcaption></figure>
     <p class="slogan">${esc(INFO.slogan || '')}</p></section><main class="auth-main"><div class="auth-card">${inner}</div></main></div>`;
-  if (!KIRA.t || Date.now() - KIRA.t > 6 * 3600e3) kiraSegarkan(undefined, true);
 }
 async function loadCaptcha(box) {
   box.innerHTML = '<span class="small muted">Memuat…</span>';
@@ -642,14 +616,10 @@ function buildShell() {
   $('#lg1').innerHTML = logoHtml('kemenkeu'); $('#lg2').innerHTML = logoHtml('bc');
   $('#side-slogan').textContent = INFO.slogan || '';
   $('#side-foot').innerHTML = `${esc(myUpr() ? myUpr().nama : 'Seluruh unit')}<br>Versi ${esc(INFO.versi || '')}`;
-  const buka = new Set(store.get('navbuka', []));
-  $('#nav').innerHTML = MENU.map(([sec, items], gi) => {
+  $('#nav').innerHTML = MENU.map(([sec, items]) => {
     const vis = items.filter(i => i[3]()); if (!vis.length) return '';
-    const on = buka.has(sec);
-    return `<div class="nav-grp${on ? ' buka' : ''}" data-grp="${attr(sec)}"><button class="nav-sec" type="button" aria-expanded="${on}" aria-controls="ng-${gi}"><span>${esc(sec)}</span>${vis.some(i => i[0] === 'persetujuan') ? '<b class="badge" id="grp-badge" hidden></b>' : ''}${ic('chevron', 'sm')}</button>
-      <div class="nav-items" id="ng-${gi}">` + vis.map(i => `<button class="nav-a" data-nav="${i[0]}" title="${attr(i[1])}">${ic(i[2])}<span>${esc(i[1])}</span>${i[0] === 'persetujuan' ? '<b class="badge" id="nav-badge" hidden></b>' : ''}</button>`).join('') + '</div></div>';
+    return `<div class="nav-sec">${esc(sec)}</div>` + vis.map(i => `<button class="nav-a" data-nav="${i[0]}" title="${attr(i[1])}">${ic(i[2])}<span>${esc(i[1])}</span>${i[0] === 'persetujuan' ? '<b class="badge" id="nav-badge" hidden></b>' : ''}</button>`).join('');
   }).join('');
-  $$('#nav .nav-sec').forEach(h => h.onclick = () => navGrup(h.closest('.nav-grp'), !h.closest('.nav-grp').classList.contains('buka')));
   $('#nav').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; document.body.classList.remove('side-open'); $$('.backdrop').forEach(x => x.remove()); go(b.dataset.nav); };
   $('#btn-side').innerHTML = ic('menu');
   $('#btn-side').onclick = () => {
@@ -668,37 +638,14 @@ function buildShell() {
   $('#theme-sel').onchange = e => { setTheme(e.target.value); S.pref.theme = e.target.value; quiet(api('apiSavePref', S.pref)); };
   $('#btn-prof').innerHTML = `<span class="avatar">${esc((S.me.nama || '?').split(' ').map(x => x[0]).slice(0, 2).join(''))}</span><span class="hide-m" style="text-align:left"><b>${esc(S.me.nama)}</b><small>${esc(ROLE[S.role] || S.role)}</small></span>${ic('down', 'sm')}`;
   $('#btn-prof').onclick = profileMenu;
-  const bp = $('#btn-peran'); if (bp) bp.remove();
-  if ((S.peran || []).length > 1) {
-    $('#btn-prof').insertAdjacentHTML('beforebegin', `<button class="btn peran-btn" id="btn-peran" aria-haspopup="dialog" title="Ganti peran aktif">${ic('swap', 'sm')}<span class="hide-m">Sebagai</span> <b>${esc(ROLE[S.role] || S.role)}</b>${ic('down', 'sm')}</button>`);
-    $('#btn-peran').onclick = pilihPeran;
-  }
   renderNavBadges(); renderActivity();
 }
 function backdrop(on, close) {
   $$('.backdrop').forEach(b => b.remove()); if (!on) return;
   const b = document.createElement('div'); b.className = 'backdrop'; b.onclick = () => { close(); b.remove(); }; document.body.appendChild(b);
 }
-/** Ganti peran aktif (multi-peran): token baru + bootstrap ulang dalam SATU panggilan. */
-function pilihPeran() {
-  const m = Modal.open({ title: 'Bertindak sebagai', body: `<p class="small muted" style="margin-top:0">Menu, data, dan antrean persetujuan mengikuti peran yang dipilih. Semua tindakan tercatat atas nama Anda dengan peran tersebut.</p>
-    <div class="peran-list">${S.peran.map(p => `<label class="peran-it${p.role === S.role ? ' on' : ''}"><input type="radio" name="peran" value="${attr(p.role)}" ${p.role === S.role ? 'checked' : ''}><span><b>${esc(ROLE[p.role] || p.role)}</b>${p.utama ? ' <span class="pill p-grey">utama</span>' : ''}<small>${esc((p.role === 'PPB' || p.role === 'OPERATOR') && p.unit ? unitFull(p.unit) : (myUpr() ? myUpr().nama : ''))}</small></span></label>`).join('')}</div>`,
-    foot: `<button class="btn" data-close>Batal</button><button class="btn pri" id="pr-ok">${ic('swap', 'sm')} Ganti peran</button>` });
-  $('#pr-ok', m.el).onclick = async e => {
-    const role = ($('input[name="peran"]:checked', m.el) || {}).value; if (!role || role === S.role) return m.close();
-    const res = await act(e.currentTarget, () => apiLangsung('apiGantiPeran', [role], { lengkap: true, sesudah: [['apiBootstrap', []]] })).catch(() => null);
-    if (!res) return;
-    const b = res.sesudah && res.sesudah[0]; m.close();
-    const rute = [R.cur, R.params];
-    S.token = res.data.token; Sesi.simpanToken();
-    QCbuangSemua && QCbuangSemua();
-    applyBoot(b && b.success ? b.data : await api('apiBootstrap'));
-    mulaiShell(VIEWS[rute[0]] && rute[0] !== 'review' ? rute : null);
-    toast(res.message || ('Anda sekarang bertindak sebagai ' + (ROLE[role] || role) + '.'), 'success');
-  };
-}
 function profileMenu() {
-  const m = Modal.open({ title: 'Profil', body: `<dl class="kv"><dt>Nama</dt><dd>${esc(S.me.nama)}</dd><dt>Email</dt><dd>${esc(S.me.email)}</dd><dt>Peran</dt><dd>${esc(ROLE[S.role])}${(S.peran || []).length > 1 ? `<div class="small muted">Peran Anda: ${S.peran.map(p => esc(ROLE[p.role] || p.role)).join(', ')}</div>` : ''}</dd>
+  const m = Modal.open({ title: 'Profil', body: `<dl class="kv"><dt>Nama</dt><dd>${esc(S.me.nama)}</dd><dt>Email</dt><dd>${esc(S.me.email)}</dd><dt>Peran</dt><dd>${esc(ROLE[S.role])}</dd>
     <dt>Unit</dt><dd>${esc(myUpr() ? myUpr().nama : 'Seluruh unit')}${S.me.id_unit_kerja ? ' — ' + esc(unitFull(S.me.id_unit_kerja)) : ''}</dd>
     ${S.deleg.length ? `<dt>Plh./Plt. PPB</dt><dd>${S.deleg.map(unitFull).map(esc).join(', ')}</dd>` : ''}</dl>
     <div class="field" style="margin-top:16px"><label class="lbl" for="pf-theme">Tema tampilan</label><select class="in" id="pf-theme"><option value="biru">Biru Tua</option><option value="terang">Terang</option><option value="gelap">Gelap</option></select></div>
@@ -725,16 +672,9 @@ function changePwModal() {
     foot: `<button class="btn" data-close>Batal</button><button class="btn pri" id="cpw-ok">Simpan</button>` });
   $('#cpw-ok', m.el).onclick = async e => { const f = $('#cpw', m.el); if (!F.check(f)) return; const v = pwValid(f); if (!v) return; await act(e.currentTarget, () => api('apiChangePassword', { lama: v.lama, baru: v.baru }), 'Kata sandi diganti.'); m.close(); };
 }
-/** Buka/tutup satu kelompok menu (disimpan per perangkat). */
-function navGrup(g, buka) {
-  if (!g) return;
-  g.classList.toggle('buka', buka); $('.nav-sec', g).setAttribute('aria-expanded', String(buka));
-  const set = new Set(store.get('navbuka', [])); buka ? set.add(g.dataset.grp) : set.delete(g.dataset.grp); store.set('navbuka', [...set]);
-}
 function renderNavBadges() {
   const n = myQueue().length;
   const b = $('#nav-badge'); if (b) { b.hidden = !n; b.textContent = n; }
-  const gb = $('#grp-badge'); if (gb) { gb.hidden = !n || (gb.closest('.nav-grp') || {}).classList.contains('buka'); gb.textContent = n; }
   const d = $('#bell-dot'); if (d) { d.hidden = !n; d.textContent = n; }
 }
 function renderActivity() {
@@ -774,7 +714,7 @@ function back(fallback = 'dashboard') { const p = R.hist.pop(); if (p) { R.cur =
 function render() {
   const v = VIEWS[R.cur];
   const nav = NAV_OF[R.cur] || R.cur;
-  $$('.nav-a').forEach(a => { if (a.dataset.nav === nav) { a.setAttribute('aria-current', 'page'); const g = a.closest('.nav-grp'); if (g && !g.classList.contains('buka')) { navGrup(g, true); renderNavBadges(); } } else a.removeAttribute('aria-current'); });
+  $$('.nav-a').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const t = typeof v.title === 'function' ? v.title(R.params) : v.title;
   $('#page-title').textContent = t; document.title = t + ' · KOMPAS MR';
   renderCtx(v.ctx);
@@ -806,21 +746,8 @@ function table(id, o) {
   const filt = (o.filters || []).map(fl => `<label class="sr-only" for="${id}-f-${fl.k}">${esc(fl.l)}</label><select class="in" id="${id}-f-${fl.k}" data-tf="${fl.k}"><option value="">${esc(fl.l)}: Semua</option>${fl.opts.map(x => `<option value="${attr(x[0])}" ${String(st.f[fl.k] || '') === String(x[0]) ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>`).join('');
   return `<div class="tblx" id="${id}"><div class="tbar">${o.noSearch ? '' : `<div class="search">${ic('search', 'sm')}<label class="sr-only" for="${id}-q">Cari</label><input class="in" id="${id}-q" type="search" placeholder="${attr(o.ph || 'Cari…')}" value="${attr(st.q)}"></div>`}${filt}
     <span class="spacer"></span>${o.tools || ''}${o.exportName ? `<button class="btn sm" data-x="xlsx">${ic('dl', 'sm')} Excel</button><button class="btn sm" data-x="pdf">${ic('dl', 'sm')} PDF</button>` : ''}</div>
-    <div class="twrap"><table class="t ${o.cards === false ? '' : 'cards'} ${o.cls || ''}"><thead>${theadHtml(o, st)}</thead><tbody></tbody></table></div>
+    <div class="twrap"><table class="t ${o.cards === false ? '' : 'cards'}"><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}" scope="col">${c.sort === false ? esc(c.l) : `<button data-s="${c.k}">${esc(c.l)} ${st.sort === c.k ? (st.dir > 0 ? '▲' : '▼') : ''}</button>`}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
     <div class="tfoot"><span class="tcount"></span><span class="row tpager"></span></div></div>`;
-}
-/** Kepala tabel; kolom ber-`g` dikelompokkan di baris atas (mis. Q1 → Jan Feb Mar). */
-function theadHtml(o, st) {
-  const th = c => `<th class="${c.cls || ''}" scope="col"${c.g ? ' data-g="1"' : ''}>${c.sort === false ? esc(c.l) : `<button data-s="${c.k}">${esc(c.l)} ${st.sort === c.k ? (st.dir > 0 ? '▲' : '▼') : ''}</button>`}</th>`;
-  if (!o.cols.some(c => c.g)) return `<tr>${o.cols.map(th).join('')}</tr>`;
-  let atas = '', i = 0;
-  while (i < o.cols.length) {
-    const c = o.cols[i];
-    if (!c.g) { atas += th(c).replace('<th ', '<th rowspan="2" '); i++; continue; }
-    let n = 0; while (i + n < o.cols.length && o.cols[i + n].g === c.g) n++;
-    atas += `<th colspan="${n}" scope="colgroup" class="grp-h">${esc(c.g)}</th>`; i += n;
-  }
-  return `<tr>${atas}</tr><tr>${o.cols.filter(c => c.g).map(th).join('')}</tr>`;
 }
 function tableRows(id) {
   const o = TBL.reg[id], st = TBL.st[id];
@@ -837,7 +764,7 @@ function tableMount(id) {
     const rows = tableRows(id);
     const pages = Math.max(1, Math.ceil(rows.length / size)); if (st.page > pages) st.page = pages;
     const slice = rows.slice((st.page - 1) * size, st.page * size);
-    $('tbody', el).innerHTML = slice.length ? slice.map(r => `<tr class="${o.onRow ? 'click' : ''}" data-id="${attr(r.id)}" ${o.onRow ? 'tabindex="0"' : ''}>${o.cols.map(c => `<td class="${c.cls || ''}" data-l="${attr(c.g ? c.g + ' · ' + c.l : c.l)}">${c.v ? c.v(r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')
+    $('tbody', el).innerHTML = slice.length ? slice.map(r => `<tr class="${o.onRow ? 'click' : ''}" data-id="${attr(r.id)}" ${o.onRow ? 'tabindex="0"' : ''}>${o.cols.map(c => `<td class="${c.cls || ''}" data-l="${attr(c.l)}">${c.v ? c.v(r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')
       : `<tr><td colspan="${o.cols.length}" class="full">${emptyState(o.empty || 'Tidak ada data yang cocok.', 'search')}</td></tr>`;
     $('.tcount', el).textContent = `${rows.length} data` + (rows.length > size ? ` · halaman ${st.page} dari ${pages}` : '');
     $('.tpager', el).innerHTML = pages > 1 ? `<button class="btn sm" data-p="-1" ${st.page <= 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya">${ic('left', 'sm')}</button><button class="btn sm" data-p="1" ${st.page >= pages ? 'disabled' : ''} aria-label="Halaman berikutnya">${ic('right', 'sm')}</button>` : '';
@@ -858,7 +785,7 @@ function tableMount(id) {
 async function exportTable(id, kind, btn) {
   const o = TBL.reg[id], rows = tableRows(id);
   const cols = o.cols.filter(c => c.x !== false);
-  const head = cols.map(c => c.g ? c.g + ' ' + c.l : c.l), body = rows.map(r => cols.map(c => { const v = c.t ? c.t(r) : r[c.k]; return v === undefined || v === null ? '' : v; }));
+  const head = cols.map(c => c.l), body = rows.map(r => cols.map(c => { const v = c.t ? c.t(r) : r[c.k]; return v === undefined || v === null ? '' : v; }));
   const name = (o.exportName || 'data') + '_' + todayWIT();
   if (kind === 'xlsx') {
     await act(btn, async () => {
@@ -958,8 +885,7 @@ async function optimistic({ table, local, call, after, okMsg }) {
 /* ---------- Grafik ringan (SVG/CSS, tanpa pustaka → muat instan) ---------- */
 function bars(items, o = {}) {
   const max = Math.max(1, ...items.map(i => (i.a || 0) + (i.b || 0) + (i.c || 0)));
-  const w = o.warna || {}, gaya = (k, i) => { const c = (k === 'a' && i.warna) || w[k]; return c ? `;background:${c}` : ''; };
-  return `<div class="bars">${items.map(i => `<div class="bar"><span class="nowrap" title="${attr(i.title || i.l)}">${esc(i.l)}</span><div class="track" role="img" aria-label="${attr(i.l + ': ' + (o.aria ? o.aria(i) : i.a))}"><b style="width:${(i.a || 0) / max * 100}%${gaya('a', i)}"></b><u style="width:${(i.b || 0) / max * 100}%${gaya('b', i)}"></u><s style="width:${(i.c || 0) / max * 100}%${gaya('c', i)}"></s></div><span class="small num">${o.fmt ? o.fmt(i) : i.a}</span></div>`).join('')}</div>`;
+  return `<div class="bars">${items.map(i => `<div class="bar"><span class="nowrap" title="${attr(i.title || i.l)}">${esc(i.l)}</span><div class="track" role="img" aria-label="${attr(i.l + ': ' + (o.aria ? o.aria(i) : i.a))}"><b style="width:${(i.a || 0) / max * 100}%"></b><u style="width:${(i.b || 0) / max * 100}%"></u><s style="width:${(i.c || 0) / max * 100}%"></s></div><span class="small num">${o.fmt ? o.fmt(i) : i.a}</span></div>`).join('')}</div>`;
 }
 function donut(parts, center, sub) {
   const tot = parts.reduce((a, p) => a + p.v, 0); let acc = 0;
@@ -1033,7 +959,6 @@ VIEWS.dashboard = {
     const q = myQueue();
     const dueDate = tenggatPeriode(per, S.settings.tenggat_hari);
     const W = [];
-    if ((S.berkasKurang || []).length) W.push(`<div class="alert a-bad c12" role="alert">${ic('alert')}<div><b>Server belum lengkap diperbarui.</b> Berkas Apps Script berikut masih versi lama atau belum ada: <b>${S.berkasKurang.map(esc).join(', ')}</b>. Ganti isinya dengan berkas dari zip versi ${esc(APP_INFO.versi)}, simpan, lalu <b>Deploy → Kelola deployment → Versi baru</b>.</div></div>`);
     const opts = `<div class="card c12 no-print" style="padding:12px"><div class="row">
       <label class="sr-only" for="d-unit">Unit kerja</label><select class="in" id="d-unit" style="width:auto"><option value="">Semua unit kerja</option>${units.map(u => `<option value="${u.id}" ${f.unit === u.id ? 'selected' : ''}>${esc(u.kode)} — ${esc(u.nama)}</option>`).join('')}</select>
       <label class="sr-only" for="d-jenis">Jenis</label><select class="in" id="d-jenis" style="width:auto"><option value="">Semua jenis</option><option value="KINERJA" ${f.jenis === 'KINERJA' ? 'selected' : ''}>Kinerja</option><option value="INSIDENTIL" ${f.jenis === 'INSIDENTIL' ? 'selected' : ''}>Insidentil</option></select>
@@ -1073,10 +998,10 @@ VIEWS.dashboard = {
         const st = ms.map(m => { const x = (D.realBy[m.id] || []).filter(y => y.periode <= per).sort(by('periode', -1))[0]; return x ? x.status : 'BELUM_MULAI'; });
         return { l: u.kode, title: u.nama, a: st.filter(s => s === 'SELESAI').length, b: st.filter(s => s === 'DALAM_PROSES').length, c: st.filter(s => !['SELESAI', 'DALAM_PROSES'].includes(s)).length };
       }).filter(i => i.a + i.b + i.c);
-      W.push(`<section class="card c5"><div class="card-h"><h2>Mitigasi per unit kerja</h2></div><div class="lg-row"><span><i class="lg-dot" style="background:var(--c-selesai)"></i>Selesai</span><span><i class="lg-dot" style="background:var(--c-proses)"></i>Dalam proses</span><span><i class="lg-dot" style="background:var(--c-rencana)"></i>Rencana/lainnya</span></div>
-        ${items.length ? bars(items, { warna: { a: 'var(--c-selesai)', b: 'var(--c-proses)', c: 'var(--c-rencana)' }, fmt: i => `${i.a}/${i.b}/${i.c}`, aria: i => `${i.a} selesai, ${i.b} dalam proses, ${i.c} rencana atau lainnya` }) : emptyState('Belum ada rencana mitigasi.', 'shield')}</section>`);
+      W.push(`<section class="card c5"><div class="card-h"><h2>Mitigasi per unit kerja</h2></div><div class="small muted"><i class="lg" style="background:var(--accent);margin-left:0"></i>Selesai<i class="lg" style="background:var(--accent-2)"></i>Dalam proses<i class="lg" style="background:var(--gold)"></i>Lainnya</div>
+        ${items.length ? bars(items, { fmt: i => `${i.a}/${i.b}/${i.c}`, aria: i => `${i.a} selesai, ${i.b} dalam proses, ${i.c} lainnya` }) : emptyState('Belum ada rencana mitigasi.', 'shield')}</section>`);
     }
-    if (wOn('kinerja')) W.push(`<section class="card c4"><div class="card-h"><h2>Kinerja vs insidentil</h2></div><div class="lg-row"><span><i class="lg-dot" style="background:var(--c-kinerja)"></i>Kinerja</span><span><i class="lg-dot" style="background:var(--c-insidentil)"></i>Insidentil</span></div>${bars([{ l: 'Kinerja', a: kin.length, warna: 'var(--c-kinerja)' }, { l: 'Insidentil', a: ins.length, warna: 'var(--c-insidentil)' }])}
+    if (wOn('kinerja')) W.push(`<section class="card c4"><div class="card-h"><h2>Kinerja vs insidentil</h2></div>${bars([{ l: 'Kinerja', a: kin.length }, { l: 'Insidentil', a: ins.length }])}
       <div class="kv-row"><span>Downside</span><b>${rs.filter(r => r.arah === 'DOWNSIDE').length}</b></div><div class="kv-row"><span>Upside</span><b>${rs.filter(r => r.arah === 'UPSIDE').length}</b></div></section>`);
     if (wOn('perunit')) {
       const byUnit = units.map(u => ({ l: u.kode, title: u.nama, a: rs.filter(r => r.id_unit_kerja === u.id).length })).filter(i => i.a);
@@ -1209,8 +1134,7 @@ VIEWS.review = {
     const risk = pj.jenis_objek === 'risiko' ? o : o && D.risiko[o.id_risiko];
     return pageHead(pj.label, `${pill(pj.status)} · Diajukan ${esc(userName(pj.pengaju))} (${esc(ROLE[pj.peran_pengaju] || '')}) · ${fmtDate(pj.dibuat_pada, true)}`, risk ? `<button class="btn" onclick="go('risikoDetail',{id:'${risk.id}'})">${ic('eye')} Buka risiko</button>` : '', 'Kembali') +
       `<div class="g"><section class="card c7">${snap ? `<div class="alert a-info">${ic('info')}<div>Revisi atas data yang sudah disetujui. Bagian yang berubah ditandai; versi lama tetap berlaku sampai revisi disetujui.</div></div>` : ''}
-      ${o ? objectKv(pj.jenis_objek, o, snap) : emptyState('Objek tidak tersedia.')}${extra}
-      ${pj.jenis_objek === 'pemantauan' && o && ['PPB', 'ADMINISTRATOR', 'KOORDINATOR', 'SUB_MANAJER', 'MANAJER', 'SUPER_ADMIN'].includes(S.role) && !(S.fitur && S.fitur.pemantauanAi === false) ? `<div class="rv-ai"><div class="row" style="gap:10px"><img data-kira-avatar src="${attr(kiraAvatar())}" alt="" class="ai-pm-av"><div style="margin-right:auto"><b>Analisis ${esc(KIRA.nama)} untuk pemeriksa</b><div class="small muted">Anomali, tren & nilai IRU sebelumnya, perbandingan tahun lalu, LED, dan pertanyaan klarifikasi.</div></div><button class="btn sm pri" id="rv-ai">${ic('sparkle', 'sm')} Analisis AI</button></div><div id="rv-ai-out" aria-live="polite"></div></div>` : ''}</section>
+      ${o ? objectKv(pj.jenis_objek, o, snap) : emptyState('Objek tidak tersedia.')}${extra}</section>
       <section class="card c5"><h2 style="margin-bottom:10px">Alur persetujuan</h2><div class="route">${rute.map((s, i) => `<span class="${i < Number(pj.tahap) || pj.status === 'DISETUJUI' ? 'done' : (i === Number(pj.tahap) && st ? 'cur' : '')}">${esc(STAGE_LABEL[s])}</span>`).join('<span aria-hidden="true">›</span>') || '<span class="done">Langsung disetujui</span>'}</div>
         <h3 style="margin:16px 0 8px">Riwayat</h3><ul class="timeline">${hist.map((h, i) => `<li class="${i === hist.length - 1 ? 'cur' : ''}"><b>${esc(AKSI_LABEL[h.aksi] || h.aksi)}</b> · ${esc(userName(h.pelaku))}${h.kapasitas === 'PLH' ? ' <span class="pill p-gold">Plh./Plt.</span>' : ''}<br><span class="small muted">${fmtDate(h.waktu, true)}</span>${h.catatan ? `<div class="small" style="margin-top:4px;white-space:pre-wrap">“${esc(h.catatan)}”</div>` : ''}</li>`).join('')}</ul>
         ${kap ? `<div class="alert a-warn" style="margin-top:12px">${ic('info')}<div>Anda bertindak pada tahap <b>${esc(STAGE_LABEL[st])}</b>${kap === 'PLH' ? ' sebagai <b>Plh./Plt. PPB</b>' : ''}.</div></div>
@@ -1227,7 +1151,6 @@ VIEWS.review = {
         after: r => { merge('pengajuan', r.pengajuan); merge(pj.jenis_objek, r.objek); merge('riwayat', r.riwayat); }, okMsg: aksi === 'SETUJUI' ? 'Tindakan tercatat.' : (aksi === 'TOLAK' ? 'Pengajuan ditolak.' : 'Pengajuan dikembalikan.') }).catch(() => { });
     };
     const b1 = $('#rv-ok'), b2 = $('#rv-back'), b3 = $('#rv-no');
-    const ra = $('#rv-ai'); if (ra) ra.onclick = e => { const pj = D.pengajuan[id], o = D.pemantauan[pj.id_objek]; mintaAiPemantauan(e.currentTarget, 'tinjau', o.id_risiko, o.periode, null); };
     if (b1) b1.onclick = e => doAct('SETUJUI', e.currentTarget); if (b2) b2.onclick = e => doAct('KEMBALIKAN', e.currentTarget); if (b3) b3.onclick = e => doAct('TOLAK', e.currentTarget);
   }
 };
@@ -1380,15 +1303,13 @@ VIEWS.risiko = {
     const pg = ctxPiagam();
     if (!pg) return pageHead('Daftar Risiko') + `<div class="card">${emptyState('Belum ada piagam. Buat Piagam Risiko terlebih dahulu.', 'file', `<button class="btn pri" onclick="go('piagam')">Ke Piagam Risiko</button>`)}</div>`;
     const canAdd = has('risiko.tambah') && (canManageUpr(pg.id_upr) || (pg.id_upr === S.me.id_upr && isUnitRole()));
-    const sasBerisiko = new Set((S.org && S.org.sasaran_berisiko) || []);       // dari server: seluruh unit kerja UPR (Operator/PPB hanya melihat risiko bidangnya)
-    const sasNo = S.data.sasaran.filter(s => s.id_piagam === pg.id && aktif(s) && !sasBerisiko.has(s.id) && !S.data.risiko.some(r => r.id_sasaran === s.id && r.jenis === 'KINERJA' && aktif(r)));
+    const sasNo = S.data.sasaran.filter(s => s.id_piagam === pg.id && aktif(s) && !S.data.risiko.some(r => r.id_sasaran === s.id && r.jenis === 'KINERJA' && aktif(r)));
     const rows = () => { const all = S.data.risiko.filter(r => r.id_piagam === pg.id); const pr = prioSort(all.filter(r => r.jenis === 'KINERJA' && aktif(r))); pr.forEach((r, i) => r._prio = i + 1); return all; };
-    const lvls = S.refs.level.slice().sort(by('urutan')), bulanOn = store.get('rk-bulan', true);
+    const lvls = S.refs.level.slice().sort(by('urutan'));
     return pageHead('Daftar Risiko', `Piagam ${esc(pg.nomor)} · ${esc(uprName(pg.id_upr))} ${pill(pg.status)}`,
       canAdd ? `<button class="btn pri" id="rk-k" ${pg.status !== 'DRAF' ? 'title="Piagam berlaku: tambah risiko kinerja melalui adendum" disabled' : ''}>${ic('plus')} Risiko Kinerja</button><button class="btn" id="rk-i">${ic('plus')} Risiko Insidentil</button>` : '') +
-      (sasNo.length ? `<div class="alert a-warn">${ic('alert')}<div>Sasaran yang belum memiliki risiko kinerja di seluruh unit kerja ${esc((D.upr[pg.id_upr] || {}).nama || 'UPR ini')}: ${sasNo.map(s => esc(s.nomor + '. ' + s.nama)).join('; ')}.</div></div>` : '') +
+      (sasNo.length ? `<div class="alert a-warn">${ic('alert')}<div>Sasaran tanpa risiko kinerja: ${sasNo.map(s => esc(s.nomor + '. ' + s.nama)).join('; ')}.</div></div>` : '') +
       `<div class="card">${table('rk', { rows, onRow: id => go('risikoDetail', { id }), exportName: 'Daftar_Risiko', sort: '_prio', ph: 'Cari nomor, pernyataan…',
-        tools: `<button class="btn sm" id="rk-bln" aria-pressed="${bulanOn}" title="Tampilkan/sembunyikan besaran risiko Januari–Desember">${ic(bulanOn ? 'eyeoff' : 'eye', 'sm')} ${bulanOn ? 'Sembunyikan' : 'Tampilkan'} besaran bulanan</button>`,
         filters: [{ k: 'jenis', l: 'Jenis', opts: [['KINERJA', 'Kinerja'], ['INSIDENTIL', 'Insidentil']] }, { k: 'arah', l: 'Arah', opts: [['DOWNSIDE', 'Downside'], ['UPSIDE', 'Upside']] },
           { k: 'id_unit_kerja', l: 'Unit', opts: S.org.unit_kerja.filter(u => u.id_upr === pg.id_upr).map(u => [u.id, u.kode]) },
           { k: 'lvl', l: 'Level', opts: lvls.map(l => [l.kode, l.nama]).concat([['HOT', 'Tinggi & sangat tinggi']]), get: r => { const l = levelOf(r.skor); return Number(r.skor) >= 16 && (TBL.st.rk.f.lvl === 'HOT') ? 'HOT' : (l ? l.kode : ''); } },
@@ -1402,35 +1323,11 @@ VIEWS.risiko = {
           { k: 'skor', l: 'Awal', v: r => lvlBadge(r.skor), s: r => Number(r.skor) || 0, t: r => r.skor },
           { k: 'cur', l: 'Terkini', v: r => r.jenis === 'KINERJA' ? lvlBadge(curScore(r, null, false).skor) : '–', s: r => Number(curScore(r, null, false).skor) || 0, t: r => r.jenis === 'KINERJA' ? curScore(r, null, false).skor : '' },
           { k: 'skor_target', l: 'Target', v: r => lvlBadge(r.skor_target), s: r => Number(r.skor_target) || 0, t: r => r.skor_target },
-          ...(bulanOn ? kolomBulanan(pg.tahun) : []),
-          { k: 'mit', l: 'Penanganan', v: r => { const n = (D.mitBy[r.id] || []).filter(aktif).length; return r.jenis !== 'KINERJA' ? `<span class="small">Rencana aksi</span>${n ? `<div class="small muted">${n} rencana aksi</div>` : ''}` : (needsMit(r) ? pill('DALAM_PROSES', 'Dimitigasi') + `<div class="small ${n ? 'muted' : ''}" ${n ? '' : 'style="color:var(--bad)"'}>${n ? n + ' mitigasi' : 'belum ada mitigasi'}</div>` : pill('', 'Dipantau') + (n ? `<div class="small muted">${n} mitigasi</div>` : '')); }, t: r => r.jenis !== 'KINERJA' ? 'Rencana aksi' : needsMit(r) ? 'Dimitigasi' : 'Dipantau' },
-          { k: 'status_persetujuan', l: 'Status', v: r => pill(r.status_persetujuan) + (r.data_disetujui && r.status_persetujuan !== 'DISETUJUI' ? '<div class="small muted">revisi</div>' : ''), t: r => (STATUS_INFO[r.status_persetujuan] || [''])[0] }], cls: bulanOn ? 'lebar' : '' })}</div>`;
+          { k: 'mit', l: 'Penanganan', v: r => r.jenis !== 'KINERJA' ? '<span class="small">Rencana aksi</span>' : (needsMit(r) ? pill('DALAM_PROSES', 'Dimitigasi') : pill('', 'Dipantau')), t: r => r.jenis !== 'KINERJA' ? 'Rencana aksi' : needsMit(r) ? 'Dimitigasi' : 'Dipantau' },
+          { k: 'status_persetujuan', l: 'Status', v: r => pill(r.status_persetujuan) + (r.data_disetujui && r.status_persetujuan !== 'DISETUJUI' ? '<div class="small muted">revisi</div>' : ''), t: r => (STATUS_INFO[r.status_persetujuan] || [''])[0] }] })}</div>`;
   },
-  after() { tableMount('rk'); const bl = $('#rk-bln'); if (bl) bl.onclick = () => { store.set('rk-bulan', !store.get('rk-bulan', true)); rerender(); }; const k = $('#rk-k'); if (k) k.onclick = () => go('risikoForm', {}); const i = $('#rk-i'); if (i) i.onclick = () => go('insidentilForm', {}); }
+  after() { tableMount('rk'); const k = $('#rk-k'); if (k) k.onclick = () => go('risikoForm', {}); const i = $('#rk-i'); if (i) i.onclick = () => go('insidentilForm', {}); }
 };
-
-/** Kolom besaran risiko Jan–Des (dikelompokkan Q1–Q4) dari pemantauan bulanan tahun piagam. */
-const BULAN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-function besaranBulan(r, per) {
-  if (r.jenis !== 'KINERJA') return null;
-  const ps = (D.pmBy[r.id] || []).filter(p => p.periode === per);
-  const resmi = ps.map(p => official(p)).find(p => p && p.skor !== '');
-  if (resmi) return { skor: resmi.skor, proses: false };
-  const proses = ps.find(p => p.skor !== '' && p.status_persetujuan !== 'DITOLAK');
-  return proses ? { skor: proses.skor, proses: true } : null;
-}
-function stripBulanan(r, tahun) {
-  if (r.jenis !== 'KINERJA') return '<span class="muted">–</span>';
-  return '<div class="bln-strip">' + [0, 1, 2, 3].map(q => `<div><i>Q${q + 1}</i>${[0, 1, 2].map(j => { const m = q * 3 + j, x = besaranBulan(r, tahun + '-' + String(m + 1).padStart(2, '0')); return `<span class="lvl-mini ${x ? 'l' + lvlIdx(x.skor) + (x.proses ? ' proses' : '') : 'kosong'}" title="${BULAN3[m]}">${x ? esc(x.skor) : '·'}</span>`; }).join('')}</div>`).join('') + '</div>';
-}
-function kolomBulanan(tahun) {
-  return [{ k: 'blnhp', l: 'Besaran bulanan', cls: 'full bln-hp', sort: false, x: false, v: r => stripBulanan(r, tahun) }].concat(BULAN3.map((b, i) => {
-    const per = tahun + '-' + String(i + 1).padStart(2, '0');
-    return { k: 'b' + per, l: b, g: 'Q' + (Math.floor(i / 3) + 1), cls: 'num bln', sort: false,
-      v: r => { const x = besaranBulan(r, per); return !x ? '<span class="muted">–</span>' : x.proses ? `<span class="lvl-mini l${lvlIdx(x.skor)} proses" title="Menunggu persetujuan">${esc(x.skor)}</span>` : `<span class="lvl-mini l${lvlIdx(x.skor)}" title="${attr(lvlText(x.skor))}">${esc(x.skor)}</span>`; },
-      t: r => { const x = besaranBulan(r, per); return x ? Number(x.skor) : ''; } };
-  }));
-}
 
 /* ---------- Detail risiko ---------- */
 VIEWS.risikoDetail = {
@@ -1456,11 +1353,10 @@ VIEWS.risikoDetail = {
           <dl class="kv small" style="margin-top:8px"><dt>Output / target</dt><dd>${esc(m.output)} — ${esc(m.target_output)}</dd><dt>Jadwal</dt><dd>${fmtDate(m.jadwal_mulai)} s.d. ${fmtDate(m.jadwal_selesai)}</dd><dt>Penanggung jawab</dt><dd>${esc(m.penanggung_jawab)}${m.unit_pendukung ? ' · didukung ' + esc(m.unit_pendukung) : ''}</dd><dt>Kendala potensial</dt><dd>${esc(m.kendala || '–')}</dd><dt>Sumber daya</dt><dd>${esc(m.sumber_daya || '–')}</dd></dl></div>`; }).join('') || (r.jenis === 'KINERJA' ? emptyState('Belum ada rencana mitigasi.', 'shield') : '')}`;
     }
     if (tab === 'iru') {
-      const allow = iruBolehTambah(r), cekI = iruCek(r);
+      const allow = Number(r.skor) >= 12 || r.iru_opsional === 'YA';
       body = `${canEd && has('manual.tambah') && allow ? `<button class="btn pri sm" id="i-new" style="margin-bottom:10px">${ic('plus', 'sm')} Tambah IRU & Manual IRU</button>` : ''}
         ${!allow ? `<div class="alert a-info">${ic('info')}<div>Besaran ≤ 11: risiko cukup <b>dipantau</b>; IRU tidak wajib.${Number(r.ld) >= 3 && canEd ? ` Dampak ≥ 3 — Anda dapat menandai risiko ini perlu IRU. <button class="btn sm" id="i-opt">Tandai perlu IRU</button>` : ''}</div></div>` : ''}
-        ${cekI.wajib && !cekI.siap ? `<div class="alert a-warn" id="iru-wajib">${ic('alert')}<div><b>Wajib sebelum pemantauan.</b> ${esc(cekI.pesan)}</div></div>` : iruIncomplete(r) ? `<div class="alert a-warn">${ic('alert')}<div>IRU belum lengkap. IRU dapat disusulkan.</div></div>` : ''}
-        ${cekI.wajib && cekI.siap && cekI.belumDisetujui ? `<div class="alert a-info">${ic('info')}<div>IRU & Manual IRU sudah diisi. Ajukan agar disetujui supaya nilai aktual IRU dapat dicatat pada pemantauan.</div></div>` : ''}
+        ${iruIncomplete(r) ? `<div class="alert a-warn">${ic('alert')}<div>IRU belum lengkap. IRU dapat disusulkan.</div></div>` : ''}
         ${irus.map(i => iruCard(i, canEd)).join('') || emptyState('Belum ada IRU.', 'gauge')}`;
     }
     if (tab === 'pemantauan') {
@@ -1499,13 +1395,6 @@ VIEWS.risikoDetail = {
     $$('[data-em]').forEach(b => b.onclick = () => mitForm(r, D.mitigasi[b.dataset.em]));
     $$('[data-am]').forEach(b => b.onclick = () => setActive('mitigasi', b.dataset.am, !aktif(D.mitigasi[b.dataset.am]), b, 'mitigasi'));
     const inw = $('#i-new'); if (inw) inw.onclick = () => iruForm(r);
-    if (R.params && R.params.isiIru && (R.params.tab === 'iru')) {             // diarahkan dari pemantauan: langsung buka formulir IRU & Manual IRU
-      const p = R.params; delete p.isiIru;
-      const kurang = iruCek(r).kurang;
-      if (kurang && has('manual.ubah') && $('[data-ei="' + kurang.id + '"]')) setTimeout(() => iruForm(r, D.iru[kurang.id]), 250);
-      else if (inw) setTimeout(() => iruForm(r), 250);
-      else { const w = $('#iru-wajib'); if (w) w.scrollIntoView({ block: 'center' }); }
-    }
     $$('[data-ei]').forEach(b => b.onclick = () => iruForm(r, D.iru[b.dataset.ei]));
     $$('[data-si]').forEach(b => b.onclick = ev => submitObj('iru', b.dataset.si, ev.currentTarget).catch(() => { }));
     $$('[data-ai]').forEach(b => b.onclick = () => setActive('iru', b.dataset.ai, !aktif(D.iru[b.dataset.ai]), b, 'IRU'));
@@ -1748,16 +1637,10 @@ VIEWS.pemantauanForm = {
     const dis = canEd ? '' : 'disabled';
     const rule = aturanFor(per);
     const pjA = activePj(p.id);
-    const cekI = iruCek(r);
-    if (canEd && cekI.wajib && !cekI.siap) return pageHead('Pemantauan ' + fmtPeriode(per), `Risiko ${esc(r.nomor)} — ${esc(r.pernyataan)}`, '', 'Kembali') +
-      `<div class="card iru-gerbang" role="alert"><div class="alert a-warn" style="margin:0">${ic('gauge')}<div><b>IRU & Manual IRU belum diisi</b><br>${esc(cekI.pesan)}</div></div>
-        <div class="row" style="margin-top:14px"><button class="btn pri" id="pm-ke-iru">${ic('gauge')} Isi IRU & Manual IRU sekarang</button><button class="btn" onclick="back('pemantauan')">Kembali</button></div></div>`;
-    const aiOn = S.fitur && S.fitur.pemantauanAi !== false;
     return pageHead('Pemantauan ' + fmtPeriode(per), `Risiko ${esc(r.nomor)} — ${esc(r.pernyataan)}`, p.id ? pill(p.status_persetujuan) : pill('', 'Belum diisi'), 'Kembali') +
       (p.status_persetujuan === 'DIKEMBALIKAN' && pjA ? `<div class="alert a-warn">${ic('undo')}<div><b>Dikembalikan:</b> ${esc(((D.rwBy[pjA.id] || []).slice().sort(by('waktu', -1))[0] || {}).catatan || '')}</div></div>` : '') +
       (locked ? `<div class="alert a-info">${ic('lock')}<div>Pemantauan periode ini sedang diproses dan terkunci.</div></div>` : '') +
       (todayWIT() > due ? `<div class="alert a-warn">${ic('clock')}<div>Melewati tenggat ${fmtDate(due)}; isian ditandai terlambat.</div></div>` : '') +
-      (canEd && cekI.wajib && cekI.belumDisetujui ? `<div class="alert a-info">${ic('info')}<div>IRU & Manual IRU sudah diisi tetapi belum disetujui; nilai aktual IRU dapat dicatat setelah IRU disetujui.</div></div>` : '') +
       `<div class="g"><section class="card c8"><form id="pmf" novalidate data-dirty="0">
       ${kin ? `<h2 style="margin-bottom:12px">Besaran risiko periode ini</h2>${lvlPick('lk', 'Level kemungkinan', lk, KEM()).replace(/<input /g, `<input ${dis} `)}${lvlPick('ld', 'Level dampak', ld, DAM()).replace(/<input /g, `<input ${dis} `)}
         <div class="score-box" aria-live="polite" id="pm-score">Besaran ${sk ? lvlBadge(sk) : '–'} <span>${esc(sk ? lvlText(sk) : '')}</span>${sk && Number(sk) >= 12 && Number(r.skor) < 12 ? `<span class="pill p-bad">Naik ke ≥ 12: lengkapi mitigasi & IRU</span>` : ''}</div>
@@ -1772,17 +1655,14 @@ VIEWS.pemantauanForm = {
       ${kin ? `<h2 style="margin:18px 0 10px">Tren & rencana bulan berikutnya</h2><div class="grid2">${F.sel('tren', 'Tren risiko bulan berikutnya', [['NAIK', '↑ Naik'], ['TETAP', '→ Tetap'], ['TURUN', '↓ Turun']], seed.tren, { req: true, ro: !canEd })}${F.sel('dasar_tren', 'Dasar tren', [['IRU', 'Status IRU'], ['BEBAS', 'Keterangan pemilik risiko']], seed.dasar_tren || (irus.length ? 'IRU' : 'BEBAS'), { req: true, ro: !canEd })}</div>${F.area('proyeksi', 'Keterangan tren', seed.proyeksi, { ro: !canEd, rows: 2 })}` : ''}
       ${F.area('rencana', 'Rencana periode berikutnya', seed.rencana, { ro: !canEd, rows: 2 })}${kin ? F.area('kendala', 'Kendala', seed.kendala, { ro: !canEd, rows: 2 }) : F.area('kendala', 'Kendala (jika ada)', seed.kendala, { ro: !canEd, rows: 2 })}
       </form>${canEd ? `<div class="sticky-bar">${prev && !p.id ? `<button class="btn" id="pm-copy">${ic('copy')} Salin periode sebelumnya</button>` : ''}<span class="spacer"></span><button class="btn" id="pm-save">Simpan Draf</button>${has('pengajuan.ajukan') ? `<button class="btn pri" id="pm-sub">${ic('send')} Simpan & Ajukan</button>` : ''}</div>` : ''}</section>
-      <aside class="card c4">${canEd && aiOn ? `<div class="ai-pm" id="pm-ai"><div class="row" style="gap:10px"><img data-kira-avatar src="${attr(kiraAvatar())}" alt="" class="ai-pm-av"><div style="margin-right:auto"><b>Masukan ${esc(KIRA.nama)}</b><div class="small muted">Saran besaran dari IRU, riwayat tahun ini & tahun lalu, rencana aksi, dan LED.</div></div></div><button type="button" class="btn sm pri" id="pm-ai-btn" style="margin-top:10px;width:100%">${ic('sparkle', 'sm')} Minta masukan AI</button><div id="pm-ai-out" aria-live="polite"></div></div>` : ''}<h2 style="margin-bottom:10px">Referensi</h2>${kin ? `<div class="kv-row"><span>Besaran awal</span>${lvlBadge(r.skor)}</div><div class="kv-row"><span>Residual harapan</span>${lvlBadge(r.skor_target)}</div>` : ''}
+      <aside class="card c4"><h2 style="margin-bottom:10px">Referensi</h2>${kin ? `<div class="kv-row"><span>Besaran awal</span>${lvlBadge(r.skor)}</div><div class="kv-row"><span>Residual harapan</span>${lvlBadge(r.skor_target)}</div>` : ''}
         <div class="kv-row"><span>Periode sebelumnya</span><span>${prev ? (kin ? lvlBadge(prev.skor) : esc(prev.progres) + '%') + ' <span class="small muted">' + fmtPeriode(prev.periode) + '</span>' : '–'}</span></div>
         ${prev && prev.ket_perubahan ? `<p class="small" style="margin-top:8px">${esc(prev.ket_perubahan)}</p>` : ''}
         <h3 class="small muted" style="margin:14px 0 6px">LED TAHUN BERJALAN (TERKAIT)</h3>${leds.map(l => `<div class="small" style="margin-bottom:6px">• ${fmtDate(l.waktu)} — ${esc(l.kejadian)}</div>`).join('') || '<p class="small muted">Tidak ada.</p>'}
         <p class="small muted" style="margin-top:10px">Aturan IRU periode ini: batas aman ${rule.amanInklusif !== false ? 'termasuk Aman' : 'termasuk Waspada'}; batas luar ${rule.batasInklusif !== false ? 'termasuk Waspada' : 'termasuk Awas'}.</p></aside></div>`;
   },
   after({ id, periode }) {
-    const keIru = $('#pm-ke-iru');
-    if (keIru) { keIru.onclick = () => go('risikoDetail', { id, tab: 'iru', isiIru: 1 }); arahkanKeIru(id); return; }
     const f = $('#pmf'); if (!f) return; const r = D.risiko[id], per = periode || S.ui.pmPer || periodNow();
-    const aib = $('#pm-ai-btn'); if (aib) aib.onclick = e => mintaAiPemantauan(e.currentTarget, 'isi', id, per, f);
     f.oninput = e => {
       f.dataset.dirty = '1';
       if (e.target.name === 'lk' || e.target.name === 'ld') { const v = F.read(f), s = skor(v.lk, v.ld); $('#pm-score').innerHTML = `Besaran ${s ? lvlBadge(s) : '–'} <span>${esc(s ? lvlText(s) : '')}</span>${s >= 12 && Number(r.skor) < 12 ? '<span class="pill p-bad">Naik ke ≥ 12: lengkapi mitigasi & IRU</span>' : ''}`; }
@@ -1797,7 +1677,7 @@ VIEWS.pemantauanForm = {
       const payload = { id_risiko: id, periode: per, lk: v.lk, ld: v.ld, ket_perubahan: v.ket_perubahan, tren: v.tren, dasar_tren: v.dasar_tren, proyeksi: v.proyeksi, rencana: v.rencana, kendala: v.kendala, progres: v.progres, kesesuaian: v.kesesuaian,
         realisasi: (D.mitBy[id] || []).filter(aktif).map(m => ({ id_mitigasi: m.id, status: v['st_' + m.id], progres: v['pg_' + m.id], sesuai_jadwal: v['sj_' + m.id], realisasi_output: v['ro_' + m.id], kendala: v['kd_' + m.id], id_berkas: v['bk_' + m.id] })).filter(x => x.status !== undefined),
         data_iru: (D.iruBy[id] || []).filter(i => aktif(i) && official(i)).map(i => ({ id_iru: i.id, nilai: v['iv_' + i.id], keterangan: v['ik_' + i.id] })).filter(x => x.nilai !== undefined) };
-      const res = await act(btn, () => api('apiSavePemantauan', payload), submit ? null : 'Pemantauan tersimpan.').catch(er => { if (er && er.kode === 'IRU_BELUM') arahkanKeIru(id, er.message); return null; }); if (!res) return;
+      const res = await act(btn, () => api('apiSavePemantauan', payload), submit ? null : 'Pemantauan tersimpan.').catch(() => null); if (!res) return;
       merge('pemantauan', res.pemantauan); merge('realisasi', res.realisasi); merge('data_iru', res.data_iru); reindex(); f.dataset.dirty = '0'; S.ui.pmCopy = null;
       if (res.data_iru.some(d => d.status === 'AWAS')) toast('Ada IRU berstatus Awas. Notifikasi email diantrekan ke PPB, Administrator, dan Manajer/Sub Manajer.', 'warn');
       if (submit) await submitObj('pemantauan', res.pemantauan.id, btn).catch(() => { });
@@ -1807,56 +1687,6 @@ VIEWS.pemantauanForm = {
     const sb = $('#pm-sub'); if (sb) sb.onclick = e => save(e.currentTarget, true);
   }
 };
-
-/** Notifikasi wajib IRU & Manual IRU, lalu arahkan ke tab IRU risiko (formulir langsung terbuka). */
-function arahkanKeIru(id, pesan) {
-  const r = D.risiko[id]; if (!r) return;
-  let pergi = false;
-  const ke = () => { if (pergi) return; pergi = true; go('risikoDetail', { id, tab: 'iru', isiIru: 1 }); };
-  const m = Modal.open({ onClose: ke, title: 'Isi IRU & Manual IRU terlebih dahulu', body: `<div class="alert a-warn" role="alert" style="margin:0">${ic('gauge')}<div>${esc(pesan || iruCek(r).pesan)}</div></div>
-    <p class="small muted" style="margin:12px 0 0">Setelah IRU & Manual IRU tersimpan (dan disetujui untuk pencatatan nilai aktual), kembali ke menu Pemantauan untuk mengisi pemantauan risiko ${esc(r.nomor)}.</p>`,
-    foot: `<button class="btn pri" id="ki-ok">${ic('gauge')} Isi IRU & Manual IRU</button>` });
-  $('#ki-ok', m.el).onclick = () => m.close();                    // menutup jendela = diarahkan ke formulir IRU
-}
-/* ---------- Masukan AI pemantauan (isi & tinjau) ---------- */
-const TINGKAT_AI = { tinggi: ['AWAS', 'Tinggi'], sedang: ['WASPADA', 'Sedang'], rendah: ['DRAF', 'Rendah'] };
-function drafPemantauan(f, id) {
-  if (!f) return null; const v = F.read(f);
-  return { lk: v.lk, ld: v.ld, ket_perubahan: v.ket_perubahan, tren: v.tren, progres: v.progres,
-    iru: (D.iruBy[id] || []).filter(i => aktif(i) && official(i)).map(i => ({ id_iru: i.id, nilai: v['iv_' + i.id] })).filter(x => x.nilai !== undefined && x.nilai !== ''),
-    realisasi: (D.mitBy[id] || []).filter(aktif).map(m => ({ id_mitigasi: m.id, status: v['st_' + m.id], progres: v['pg_' + m.id] })).filter(x => x.status !== undefined) };
-}
-async function mintaAiPemantauan(btn, mode, id, per, f, segar) {
-  const out = $(mode === 'isi' ? '#pm-ai-out' : '#rv-ai-out'); if (!out) return;
-  out.innerHTML = `<div class="ai-pm-load">${skel(3)}</div>`;
-  let r;
-  try { r = await act(btn, () => apiLangsung('apiAiPemantauan', [{ id_risiko: id, periode: per, mode, draf: drafPemantauan(f, id), segar: !!segar }])); }
-  catch (e) { out.innerHTML = `<div class="alert a-bad" style="margin-top:10px">${ic('alert')}<div>${esc(e.message || 'Masukan AI gagal.')}</div></div>`; return; }
-  const ai = r.ai, kin = (D.risiko[id] || {}).jenis === 'KINERJA';
-  const anom = (ai && ai.anomali && ai.anomali.length ? ai.anomali : []).concat((r.temuan || []).filter(t => !(ai && ai.anomali || []).some(a => a.pesan === t.pesan)));
-  const daftarAnom = anom.length ? `<ul class="ai-anom">${anom.map(a => `<li><span class="pill ${STATUS_INFO[TINGKAT_AI[a.tingkat] ? TINGKAT_AI[a.tingkat][0] : 'DRAF'][1]}">${TINGKAT_AI[a.tingkat] ? TINGKAT_AI[a.tingkat][1] : 'Info'}</span> ${esc(a.pesan)}</li>`).join('')}</ul>` : '<p class="small muted">Tidak ada anomali yang terdeteksi.</p>';
-  const saran = ai && ai.saran ? ai.saran : (kin && r.saranAturan ? Object.assign({ level: lvlText(r.saranAturan.skor) }, r.saranAturan) : null);
-  const iruRiw = (r.ringkas.iru || []).map(i => `<div class="small" style="margin-top:4px"><b>${esc(i.kode)}</b> ${i.riwayat.map(h => `${esc(fmtPeriode(h.periode).replace(/ \d{4}$/, ''))}: ${esc(h.nilai)}${h.status ? ' ' + pill(h.status) : ''}`).join(' · ') || '<span class="muted">belum ada riwayat</span>'}${i.nilai !== '' ? ` → <b>${esc(i.nilai)}</b> ${i.status ? pill(i.status) : ''}` : ''}</div>`).join('');
-  out.innerHTML = `<div class="ai-pm-hasil">
-    ${saran && kin ? `<div class="ai-saran"><div class="small muted">${ai && ai.saran ? 'Saran besaran' : 'Perkiraan aturan sederhana'}</div><div class="row" style="gap:8px;margin:4px 0">${lvlBadge(saran.skor)} <b>${esc(saran.level || lvlText(saran.skor))}</b><span class="small muted">K${esc(saran.lk)} × D${esc(saran.ld)}</span></div><p class="small" style="margin:0">${esc(saran.alasan || '')}</p>
-      ${mode === 'isi' && f ? `<button type="button" class="btn sm" id="ai-terap" style="margin-top:8px">${ic('check', 'sm')} Pakai saran ini</button>` : ''}</div>` : ''}
-    ${ai && ai.tren ? `<div class="small" style="margin-top:8px"><b>Tren bulan berikutnya:</b> ${esc({ NAIK: '↑ Naik', TETAP: '→ Tetap', TURUN: '↓ Turun' }[ai.tren])}${ai.alasanTren ? ' — ' + esc(ai.alasanTren) : ''}</div>` : ''}
-    <h3 class="ai-h">${ic('alert', 'sm')} Anomali & pemeriksaan</h3>${daftarAnom}
-    ${(r.ringkas.iru || []).length ? `<h3 class="ai-h">${ic('gauge', 'sm')} Tren & nilai IRU sebelumnya</h3>${ai && ai.trenIru ? `<p class="small" style="margin:0 0 4px">${esc(ai.trenIru)}</p>` : ''}${iruRiw}` : ''}
-    <div class="small muted" style="margin-top:8px">Periode sebelumnya: ${r.ringkas.sebelum ? (r.ringkas.sebelum.skor !== '' ? lvlBadge(r.ringkas.sebelum.skor) : esc(r.ringkas.sebelum.progres) + '%') + ' (' + esc(fmtPeriode(r.ringkas.sebelum.periode)) + ')' : '–'} · Tahun lalu: ${r.ringkas.tahunLalu ? lvlBadge(r.ringkas.tahunLalu.skor) : '–'} · LED periode ini: ${r.ringkas.led}</div>
-    ${ai && ai.catatan && ai.catatan.length ? `<h3 class="ai-h">${ic('edit', 'sm')} Catatan</h3><ul class="ai-anom">${ai.catatan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${mode === 'tinjau' && ai && ai.pertanyaan && ai.pertanyaan.length ? `<h3 class="ai-h">${ic('chat', 'sm')} Pertanyaan klarifikasi</h3><ul class="ai-anom">${ai.pertanyaan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${ai && ai.ringkasan ? `<p class="small" style="margin:8px 0 0">${esc(ai.ringkasan)}</p>` : ''}
-    <p class="small muted ai-kaki">${ai ? `Oleh ${esc(ai.penyedia)} · ${esc(ai.model)}${r.cached ? ' · tersimpan' : ''}. ` : esc(r.aiGalat || '') + ' '}Masukan bersifat saran; keputusan tetap pada pengisi/pemeriksa. <button type="button" class="btn ghost sm" id="ai-ulang">${ic('refresh', 'sm')} Analisis ulang</button></p></div>`;
-  const t = $('#ai-terap', out);
-  if (t && f && saran) t.onclick = () => {
-    ['lk', 'ld'].forEach(k => { const x = $(`input[name="${k}"][value="${saran[k]}"]`, f); if (x && !x.disabled) { x.checked = true; x.dispatchEvent(new Event('input', { bubbles: true })); } });
-    if (ai && ai.tren) { const s = $('[name="tren"]', f); if (s && !s.disabled) { s.value = ai.tren; s.dispatchEvent(new Event('change', { bubbles: true })); } }
-    const k = $('[name="ket_perubahan"]', f); if (k && !k.value.trim() && saran.alasan) k.value = saran.alasan;
-    toast('Saran diterapkan. Periksa dan sesuaikan penjelasan sebelum menyimpan.', 'success');
-  };
-  $('#ai-ulang', out).onclick = e => mintaAiPemantauan(e.currentTarget, mode, id, per, f, true);
-}
 
 /* ---------- Mitigasi (lintas risiko) ---------- */
 VIEWS.mitigasi = {
@@ -2248,47 +2078,17 @@ VIEWS.pengguna = {
       `<div class="card">${table('us', { rows: () => S.org.pengguna.slice(), exportName: 'Pengguna', sort: 'nama', onRow: id => userForm(D.user[id]),
         filters: [{ k: 'role', l: 'Peran', opts: Object.keys(ROLE).map(k => [k, ROLE[k]]) }, { k: 'id_upr', l: 'Unit', opts: S.org.upr.map(u => [u.id, u.kode]) }, { k: 'status', l: 'Status', opts: [['AKTIF', 'Aktif'], ['NONAKTIF', 'Nonaktif']] }],
         cols: [{ k: 'nama', l: 'Nama', v: r => `<b>${esc(r.nama)}</b><div class="small muted">${esc(r.email)}</div>`, t: r => r.nama }, { k: 'nip', l: 'NIP' }, { k: 'email', l: 'Email', cls: 'hide-m', x: true },
-          { k: 'role', l: 'Peran', v: r => esc(ROLE[r.role] || r.role) + (peranTambahanUser(r.id).length ? `<div class="small muted">+ ${peranTambahanUser(r.id).map(p => esc(ROLE[p.role] || p.role)).join(', ')}</div>` : ''), t: r => [ROLE[r.role]].concat(peranTambahanUser(r.id).map(p => ROLE[p.role])).join(' + ') }, { k: 'id_upr', l: 'Unit', v: r => esc(r.id_upr ? D.upr[r.id_upr] ? D.upr[r.id_upr].kode : '' : 'Semua'), t: r => uprName(r.id_upr) },
+          { k: 'role', l: 'Peran', v: r => esc(ROLE[r.role] || r.role), t: r => ROLE[r.role] }, { k: 'id_upr', l: 'Unit', v: r => esc(r.id_upr ? D.upr[r.id_upr] ? D.upr[r.id_upr].kode : '' : 'Semua'), t: r => uprName(r.id_upr) },
           { k: 'id_unit_kerja', l: 'Bidang', v: r => esc(r.id_unit_kerja ? unitName(r.id_unit_kerja) : '–'), t: r => unitName(r.id_unit_kerja) }, { k: 'status', l: 'Status', v: r => pill(r.status) + (r.login_dibuat ? '' : ' ' + pill('TERTUNDA', 'Belum ada login')) },
           { k: 'terakhir_login', l: 'Login terakhir', v: r => r.terakhir_login ? ago(r.terakhir_login) : '–' }] })}</div>`;
   },
   after() { tableMount('us'); $('#usr-new').onclick = () => userForm(); $('#usr-imp').onclick = importUsers; }
 };
-/* ---------- Multi-peran (diatur Super Admin) ---------- */
-const peranTambahanUser = uid => (S.org.peran_pengguna || []).filter(r => r.id_pengguna === uid && aktif(r));
-const PERAN_TINGKAT = t => t === 2 ? ['MANAJER', 'KOORDINATOR', 'ADMINISTRATOR', 'PPB', 'OPERATOR'] : ['SUB_MANAJER', 'ADMINISTRATOR', 'PPB', 'OPERATOR'];
-function gambarPeranTambahan(box, up, utama, u) {
-  if (!box) return;
-  if (!up || !utama || utama === 'SUPER_ADMIN') { box.innerHTML = ''; return; }
-  const t = Number(up.tingkat), ada = {}, unitAda = {};
-  $$('input[data-pr]', box).forEach(i => { ada[i.dataset.pr] = i.checked; const s = $('select[data-pu="' + i.dataset.pr + '"]', box); if (s) unitAda[i.dataset.pr] = s.value; });
-  const awal = !box.dataset.siap && u ? peranTambahanUser(u.id) : null;
-  if (awal) awal.forEach(p => { ada[p.role] = true; unitAda[p.role] = p.id_unit_kerja || ''; });
-  box.dataset.siap = '1';
-  const units = S.org.unit_kerja.filter(x => x.id_upr === up.id && aktif(x));
-  const roles = PERAN_TINGKAT(t).filter(r => r !== utama);
-  box.innerHTML = `<fieldset class="peran-tambah"><legend>Peran tambahan <span class="small muted">(opsional · ${t === 2 ? 'Kanwil eselon II' : 'satker eselon III'})</span></legend>
-    <p class="small muted" style="margin:0 0 8px">Pengguna dapat memegang lebih dari satu peran, mis. ${t === 2 ? 'Koordinator' : 'Administrator'} sekaligus PPB. Peran dipilih lewat tombol <b>Sebagai</b> di bilah atas; persetujuan mengikuti peran aktif.</p>
-    <div class="peran-grid">${roles.map(r => `<label class="peran-cek"><input type="checkbox" data-pr="${r}" ${ada[r] ? 'checked' : ''}> ${esc(ROLE[r])}</label>
-      ${['PPB', 'OPERATOR'].includes(r) ? `<select class="in" data-pu="${r}" aria-label="Bidang untuk ${attr(ROLE[r])}" ${ada[r] ? '' : 'hidden'}><option value="">— Pilih bidang —</option>${units.map(x => `<option value="${x.id}" ${x.id === (unitAda[r] || (u && u.id_unit_kerja)) ? 'selected' : ''}>${esc(x.kode + ' — ' + x.nama)}</option>`).join('')}</select>` : '<span></span>'}`).join('')}</div></fieldset>`;
-  $$('input[data-pr]', box).forEach(i => i.onchange = () => { const s = $('select[data-pu="' + i.dataset.pr + '"]', box); if (s) s.hidden = !i.checked; });
-}
-function bacaPeranTambahan(box) {
-  if (!box || !box.firstChild) return [];
-  const out = [];
-  for (const i of $$('input[data-pr]:checked', box)) {
-    const s = $('select[data-pu="' + i.dataset.pr + '"]', box);
-    if (s && !s.value) { toast('Pilih bidang untuk peran tambahan ' + ROLE[i.dataset.pr] + '.', 'error'); s.focus(); return null; }
-    out.push({ role: i.dataset.pr, id_unit_kerja: s ? s.value : '' });
-  }
-  return out;
-}
 function userForm(u) {
   const m = Modal.open({ title: u ? 'Detail pengguna' : 'Tambah pengguna', size: 'wide', body: `<form id="usf" novalidate><div class="grid2">${F.text('nama', 'Nama', u ? u.nama : '', { req: true })}${F.text('nip', 'NIP (18 digit)', u ? u.nip : '', { req: true, attrs: 'inputmode="numeric" maxlength="18"' })}
     ${F.text('email', 'Email dinas', u ? u.email : '', { req: true, type: 'email' })}${F.text('kantor_asal', 'Kantor asal', u ? u.kantor_asal : '')}
     ${F.sel('id_upr', 'Unit pemilik risiko', S.org.upr.filter(aktif).map(x => [x.id, x.nama]), u ? u.id_upr : '', { req: true, blank: '— Pilih (kosong untuk Super Admin) —' })}${F.sel('role', 'Peran', [], u ? u.role : '', { req: true })}
     ${F.sel('id_unit_kerja', 'Bidang/unit kerja (wajib untuk PPB & Operator)', [], u ? u.id_unit_kerja : '')}${F.sel('status', 'Status', [['AKTIF', 'Aktif'], ['NONAKTIF', 'Tidak aktif']], u ? u.status : 'AKTIF', { req: true, blank: false })}</div></form>
-    <div id="us-peran"></div>
     ${u ? `<h3 style="margin:8px 0">Akun login</h3><dl class="kv small"><dt>Login dibuat</dt><dd>${u.login_dibuat ? fmtDate(u.login_dibuat, true) : 'Belum'}</dd><dt>Login terakhir</dt><dd>${u.terakhir_login ? fmtDate(u.terakhir_login, true) : '–'}</dd></dl>` : ''}`,
     foot: `${u ? `<button class="btn" id="us-acc">${ic('key')} ${u.login_dibuat ? 'Reset kata sandi' : 'Buat akun login'}</button><span class="spacer"></span>` : ''}<button class="btn" data-close>Batal</button><button class="btn pri" id="us-ok">Simpan</button>` });
   const f = $('#usf', m.el);
@@ -2300,23 +2100,14 @@ function userForm(u) {
     const us = $('[name=id_unit_kerja]', f), cu = us.value || (u ? u.id_unit_kerja : '');
     us.innerHTML = '<option value="">— Tidak ada —</option>' + S.org.unit_kerja.filter(x => up && x.id_upr === up.id && aktif(x)).map(x => `<option value="${x.id}" ${x.id === cu ? 'selected' : ''}>${esc(x.kode + ' — ' + x.nama)}</option>`).join('');
     $('[data-f=id_unit_kerja]', f).hidden = !['PPB', 'OPERATOR'].includes(rs.value);
-    gambarPeranTambahan($('#us-peran', m.el), up, rs.value, u);
   };
   $('[name=id_upr]', f).onchange = sync; $('[name=role]', f).onchange = sync; sync();
   $('#us-ok', m.el).onclick = async e => {
     if (!F.check(f)) return; const v = Object.assign(u ? { id: u.id, versi: u.versi } : {}, F.read(f));
     if (!/^\d{18}$/.test(v.nip.replace(/\s/g, ''))) return F.fail(f, 'nip', 'NIP harus 18 digit angka.');
     if (['PPB', 'OPERATOR'].includes(v.role) && !v.id_unit_kerja) return F.fail(f, 'id_unit_kerja', 'Bidang wajib untuk PPB dan Operator.');
-    const peran = bacaPeranTambahan($('#us-peran', m.el));
-    if (peran === null) return;
     const x = await act(e.currentTarget, () => api('apiSave', 'pengguna', v), 'Pengguna tersimpan.').catch(() => null); if (!x) return;
-    merge('pengguna', x);
-    const lama = peranTambahanUser(x.id).map(p => p.role + ':' + (p.id_unit_kerja || '')).sort().join(','), baru = peran.map(p => p.role + ':' + (p.id_unit_kerja || '')).sort().join(',');
-    if (x.role !== 'SUPER_ADMIN' && lama !== baru) {
-      const rp = await api('apiSimpanPeran', { id_pengguna: x.id, peran }).catch(er => { toast(er.message || 'Peran tambahan gagal disimpan.', 'error'); return null; });
-      if (rp) { S.org.peran_pengguna = (S.org.peran_pengguna || []).filter(r => r.id_pengguna !== x.id).concat(rp.filter(aktif)); toast('Peran tambahan tersimpan. Berlaku saat pengguna membuka/memuat ulang aplikasi.', 'success'); }
-    }
-    reindex(); m.close(); rerender();
+    merge('pengguna', x); reindex(); m.close(); rerender();
     if (!u && await confirmBox({ title: 'Buat akun login?', message: 'Buat kata sandi sementara untuk ' + esc(x.nama) + ' sekarang?', ok: 'Buat akun' })) accountAction(x, 'BUAT');
   };
   const acc = $('#us-acc', m.el); if (acc) acc.onclick = async () => { if (u.login_dibuat && !await confirmBox({ title: 'Reset kata sandi', message: 'Kata sandi lama tidak berlaku dan seluruh sesi pengguna diakhiri.', ok: 'Reset', danger: true })) return; m.close(); accountAction(u, u.login_dibuat ? 'RESET' : 'BUAT'); };
@@ -2402,7 +2193,6 @@ VIEWS.pengaturan = {
         ${F.text('pengingat_pemantauan', 'Pengingat pemantauan (H-…)', s.pengingat_pemantauan, { req: true, hint: 'mis. 3,1,0' })}${F.text('pengingat_mitigasi', 'Pengingat mitigasi (H-…)', s.pengingat_mitigasi, { req: true, hint: 'mis. 7,1' })}
         ${F.text('ukuran_mb', 'Batas ukuran unggahan (MB)', s.ukuran_mb, { req: true, type: 'number', attrs: 'min="1" max="25"' })}${F.text('cadangan_hari', 'Masa simpan cadangan harian (hari)', s.cadangan_hari, { req: true, type: 'number' })}
         ${F.text('kuota_cadangan_email', 'Kuota email cadangan prioritas tinggi', s.kuota_cadangan_email, { req: true, type: 'number', hint: 'Disisakan untuk reset sandi & IRU Awas.' })}${F.text('nama_instansi', 'Nama instansi', s.nama_instansi, { req: true })}</div>
-        ${F.sel('iru_wajib_pemantauan', 'Syarat IRU & Manual IRU sebelum mengisi pemantauan', [['WAJIB', 'Risiko utama saja (besaran ≥ 12 atau ditandai perlu IRU)'], ['SEMUA', 'Semua risiko kinerja'], ['TIDAK', 'Tidak diwajibkan']], s.iru_wajib_pemantauan || 'WAJIB', { blank: false, hint: 'Bila belum ada IRU & Manual IRU, pengisi diberi notifikasi dan diarahkan ke formulir IRU.' })}
         ${F.text('app_url', 'Alamat aplikasi (GitHub Pages)', s.app_url || '', { ph: 'https://akun.github.io/kompas-mr', hint: 'Dipakai untuk tautan di email/WhatsApp dan QR verifikasi dokumen. <button type="button" class="btn ghost sm" id="st-url">Pakai alamat yang sedang dibuka</button>' })}
         <button type="button" class="btn pri" id="st-ok">Simpan pengaturan</button></form></section>
       <section class="card c6"><h2 style="margin-bottom:6px">Aturan status IRU</h2><p class="small muted">Untuk penyesuaian regulasi: pilih ke mana nilai yang tepat berada di garis batas. Versi baru berlaku mulai periode yang dipilih; status periode lama tidak dihitung ulang.</p>
@@ -2567,7 +2357,7 @@ VIEWS.notif = {
 };
 function notifAtur() {
   isiAsync('#nt-isi', async () => {
-    const [d, em] = await Promise.all([Q('apiNotifInfo'), Q('apiEmailInfo').catch(() => null)]);
+    const d = await Q('apiNotifInfo');
     return `<div class="grid2" style="align-items:start">
       <div><h3 class="h3">Token Fonnte</h3>
         <p class="small muted">Ambil token di <a href="https://md.fonnte.com/new/device.php" target="_blank" rel="noopener">fonnte.com → Device</a>. Token disimpan di Script Properties dan tidak pernah dikirim ke browser.</p>
@@ -2579,13 +2369,7 @@ function notifAtur() {
         <div class="kv-row"><span>Kontak ber-nomor WA</span><b>${fmtNum(d.kontakWa)}</b></div>
         <div class="kv-row"><span>Antrean menunggu</span><b>${fmtNum(d.antrean.ANTRE + (d.antrean.KIRIM || 0))}</b></div>
         <div class="kv-row"><span>Terkirim / gagal</span><b>${fmtNum(d.antrean.TERKIRIM)} / ${fmtNum(d.antrean.GAGAL)}</b></div>
-        <div class="kv-row"><span>Sisa kuota email hari ini</span><b>${d.kuotaEmail === null ? '–' : fmtNum(d.kuotaEmail)}</b></div>
-        <h3 class="h3" style="margin-top:18px">Email</h3>
-        ${em ? `<div class="kv-row"><span>Antrean email menunggu / terkirim / gagal</span><b>${fmtNum(em.status.ANTRE || 0)} / ${fmtNum(em.status.TERKIRIM || 0)} / ${fmtNum(em.status.GAGAL || 0)}</b></div>
-          ${em.galatTerakhir ? `<div class="small" style="color:var(--bad);margin:4px 0">Galat terakhir: ${esc(em.galatTerakhir)}</div>` : ''}
-          ${!em.pemicuEmail ? `<div class="alert a-warn">${ic('alert')}<div>Pemicu <code>processEmailQueue</code> belum terpasang. Jalankan <code>setupAppEnvironment</code> sekali lagi dari editor Apps Script.</div></div>` : ''}` : ''}
-        <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><input class="in" id="nt-em" type="email" placeholder="${attr(S.me.email || 'email@contoh.go.id')}" style="flex:1"><button class="btn" id="nt-em-ok">${ic('send')} Kirim email uji</button></div>
-        <p class="small muted">Email kini dikirim segera setelah tindakan (tanpa menunggu pemicu 10 menit). Pemicu tetap berjalan sebagai cadangan.</p></div>
+        <div class="kv-row"><span>Sisa kuota email hari ini</span><b>${d.kuotaEmail === null ? '–' : fmtNum(d.kuotaEmail)}</b></div></div>
       <form id="nt-f" novalidate><h3 class="h3">Saklar & jeda</h3>
         <label class="chk" style="display:flex;margin-bottom:8px"><input type="checkbox" name="waAktif" ${d.waAktif ? 'checked' : ''}> Kirim notifikasi WhatsApp</label>
         <label class="chk" style="display:flex;margin-bottom:12px"><input type="checkbox" name="emailAktif" ${d.emailAktif ? 'checked' : ''}> Kirim notifikasi email (kode reset sandi selalu terkirim)</label>
@@ -2602,7 +2386,6 @@ function notifAtur() {
     b.onclick = async e => { const v = $('#nt-tok').value.trim(); if (!v) return toast('Tempel token dulu.', 'warn'); await act(e.currentTarget, () => apiTulis('apiNotifToken', [v], [['apiNotifInfo', []]]), 'Token tersimpan.'); notifAtur(); };
     const del = $('#nt-tok-del'); if (del) del.onclick = async e => { if (await confirmBox({ title: 'Hapus token Fonnte?', message: 'Notifikasi WA berhenti terkirim.', danger: true, ok: 'Hapus' })) { await act(e.currentTarget, () => apiTulis('apiNotifToken', ['__HAPUS__'], [['apiNotifInfo', []]])); notifAtur(); } };
     $('#nt-uji-ok').onclick = e => act(e.currentTarget, () => api('apiNotifUji', { no: $('#nt-uji').value.trim() }), 'Pesan uji terkirim.');
-    $('#nt-em-ok').onclick = async e => { const r = await act(e.currentTarget, () => apiTulis('apiEmailUji', [{ ke: $('#nt-em').value.trim() }], [['apiEmailInfo', []]])).catch(() => null); if (r) { toast('Email uji terkirim ke ' + r.ke + '.', 'success'); notifAtur(); } };
     $$('[data-def]').forEach(x => x.onclick = () => { const c = x.closest('[data-ev]'); $('[data-k="pesan"]', c).value = $('[data-bawaan]', c).textContent; });
     $('#nt-simpan').onclick = async e => {
       const f = $('#nt-f'), v = F.read(f);
@@ -2670,7 +2453,7 @@ function notifBlast() {
       <button type="button" class="btn pri" id="bl-ok">${ic('send')} Jadwalkan blast</button></form>
       <div><h3 class="h3">Riwayat blast</h3>${list.length ? list.map(b => `<div class="card" style="box-shadow:none;border:1px solid var(--line);padding:12px;margin-bottom:8px"><div class="row"><b style="margin-right:auto">${esc(b.judul)}</b>${pill(b.status === 'SELESAI' ? 'SELESAI' : b.status === 'BERJALAN' ? 'DALAM_PROSES' : 'TIDAK', b.status)}</div>
         <div class="small muted">${fmtDate(b.dibuat_pada, true)} · ${esc(userName(b.dibuat_oleh))}</div>
-        <div class="pbar" style="margin-top:8px" aria-label="Progres"><i style="width:${Math.round((Number(b.terkirim) + Number(b.gagal)) / Math.max(1, Number(b.total)) * 100)}%"></i></div>
+        <div class="bar" style="margin-top:8px" aria-label="Progres"><i style="width:${Math.round((Number(b.terkirim) + Number(b.gagal)) / Math.max(1, Number(b.total)) * 100)}%"></i></div>
         <div class="small" style="margin-top:4px">${fmtNum(b.terkirim)} terkirim · ${fmtNum(b.gagal)} gagal · dari ${fmtNum(b.total)}</div>
         ${b.status === 'BERJALAN' ? `<button class="btn sm danger" data-stop="${b.id}" style="margin-top:6px">${ic('stop', 'sm')} Hentikan</button>` : ''}</div>`).join('') : emptyState('Belum ada blast.', 'send')}</div></div>`;
   }).then(() => {
@@ -2889,7 +2672,6 @@ VIEWS.ai = {
       `<section class="card" style="margin-bottom:16px"><div class="card-h"><h2>${ic('sparkle')} Fitur yang memakai AI</h2></div>
         <form id="aif" class="grid2" novalidate>
           <label class="chk" style="display:flex"><input type="checkbox" name="ai_penjelasan_aktif" ${st.ai_penjelasan_aktif !== 'TIDAK' ? 'checked' : ''}> Tombol “Jelaskan dengan AI” di Dashboard & detail risiko</label>
-          <label class="chk" style="display:flex"><input type="checkbox" name="ai_pemantauan_aktif" ${st.ai_pemantauan_aktif !== 'TIDAK' ? 'checked' : ''}> Masukan AI saat mengisi & meninjau pemantauan (saran besaran, anomali, tren IRU)</label>
           <label class="chk" style="display:flex"><input type="checkbox" name="cs_aktif" ${st.cs_aktif !== 'TIDAK' ? 'checked' : ''}> Customer Service AI untuk pengguna yang login</label>
         </form>
         <div class="row" style="margin-top:10px"><span class="small muted" style="margin-right:auto">Status: ${S.fitur && S.fitur.ai ? pill('SELESAI', 'AI siap') : pill('TERTUNDA', 'Belum ada penyedia aktif ber-kunci')} · Tanpa AI, Customer Service menjawab dari artikel panduan.</span><button class="btn sm pri" id="aif-ok">Simpan</button></div></section>
@@ -2898,7 +2680,7 @@ VIEWS.ai = {
   after() {
     $('#aif-ok').onclick = async e => {
       const v = F.read($('#aif'));
-      const r = await act(e.currentTarget, () => api('apiSaveSettings', { ai_penjelasan_aktif: v.ai_penjelasan_aktif, ai_pemantauan_aktif: v.ai_pemantauan_aktif || 'TIDAK', cs_aktif: v.cs_aktif }), 'Pengaturan AI tersimpan.').catch(() => null);
+      const r = await act(e.currentTarget, () => api('apiSaveSettings', { ai_penjelasan_aktif: v.ai_penjelasan_aktif, cs_aktif: v.cs_aktif }), 'Pengaturan AI tersimpan.').catch(() => null);
       if (r) { S.settings = r; segarkanFitur(); }
     };
     if (!window.AiSetup) { $('#ai-panel').innerHTML = `<div class="alert a-bad">${ic('alert')}<div>Komponen js/ai-setup.js belum termuat.</div></div>`; return; }
@@ -2970,54 +2752,9 @@ function csLog() {
           { k: 'nilai', l: 'Nilai', v: r => r.nilai === 'BAIK' ? '👍' : r.nilai === 'BURUK' ? '👎' : '–' }] });
   }).then(() => $('#csl') && tableMount('csl'));
 }
-/** Kompres gambar unggahan di peramban → data URI kecil (disimpan di Pengaturan, maks. ±35 KB). */
-function kompresGambar(file, sisi) {
-  return new Promise((res, rej) => {
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return rej(new Error('Pilih gambar PNG, JPG, atau WebP.'));
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let s = sisi, q = 0.85, out = '';
-      for (let i = 0; i < 8; i++) {
-        const k = Math.min(1, s / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        out = cv.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL('image/jpeg', q);
-        if (out.length <= 46000) return res(out);
-        q = Math.max(0.5, q - 0.1); if (q === 0.5) s = Math.round(s * 0.8);
-      }
-      rej(new Error('Gambar terlalu rumit untuk dikompres. Pakai gambar yang lebih sederhana.'));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Gambar tidak dapat dibaca.')); };
-    img.src = url;
-  });
-}
-function kiraForm() {
-  const bar = { logo: undefined, avatar: undefined };
-  const kartu = `<section class="card kira-card" style="box-shadow:none;border:1px solid var(--line);margin-bottom:16px"><div class="card-h"><h2>${ic('sparkle')} Identitas asisten virtual</h2></div>
-    <div class="kira-grid"><div class="kira-pv"><img id="kf-logo" data-kira-logo src="${attr(kiraLogo())}" alt="Logo ${attr(KIRA.nama)}"><div class="row" style="gap:6px;justify-content:center"><label class="btn sm">${ic('ul', 'sm')} Ganti logo<input type="file" id="kf-logo-f" accept="image/png,image/jpeg,image/webp" hidden></label><button class="btn sm ghost" id="kf-logo-b" type="button">Bawaan</button><button class="btn sm ghost" id="kf-logo-d" type="button">${ic('dl', 'sm')} Unduh</button></div><p class="small muted">Tampil di halaman masuk dan sebagai maskot sosialisasi.</p></div>
-      <div class="kira-pv"><img id="kf-av" class="bulat" data-kira-avatar src="${attr(kiraAvatar())}" alt="Avatar ${attr(KIRA.nama)}"><div class="row" style="gap:6px;justify-content:center"><label class="btn sm">${ic('ul', 'sm')} Ganti avatar<input type="file" id="kf-av-f" accept="image/png,image/jpeg,image/webp" hidden></label><button class="btn sm ghost" id="kf-av-b" type="button">Bawaan</button></div><p class="small muted">Ikon chatbot kanan bawah dan avatar percakapan (gambar persegi, wajah di tengah).</p></div>
-      <form id="kf" novalidate>${F.text('nama', 'Nama asisten', KIRA.nama, { req: true, max: 40 })}${F.text('kepanjangan', 'Kepanjangan', KIRA.kepanjangan, { max: 120 })}
-        <p class="small muted">Nama dipakai di tombol chatbot, kepala percakapan, dan cara AI memperkenalkan diri.</p><button type="button" class="btn pri" id="kf-ok">${ic('check')} Simpan identitas</button></form></div></section>`;
-  setTimeout(() => {
-    const pasang = (inp, img, kunci, sisi) => { $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { bar[kunci] = await kompresGambar(f, sisi); $(img).src = bar[kunci]; toast('Pratinjau siap. Tekan Simpan identitas.', 'info'); } catch (x) { toast(x.message, 'error'); } e.target.value = ''; }; };
-    pasang('#kf-logo-f', '#kf-logo', 'logo', 480); pasang('#kf-av-f', '#kf-av', 'avatar', 192);
-    $('#kf-logo-b').onclick = () => { bar.logo = '__BAWAAN__'; $('#kf-logo').src = './img/kira.webp'; };
-    $('#kf-av-b').onclick = () => { bar.avatar = '__BAWAAN__'; $('#kf-av').src = './img/kira-avatar.webp'; };
-    $('#kf-logo-d').onclick = async () => { try { const b = await (await fetch($('#kf-logo').src)).blob(); downloadBlob(b, KIRA.nama + (b.type === 'image/png' ? '.png' : b.type === 'image/jpeg' ? '.jpg' : '.webp')); } catch (e) { toast('Gagal mengunduh gambar.', 'error'); } };
-    $('#kf-ok').onclick = async e => {
-      const f = $('#kf'); if (!F.check(f)) return; const v = F.read(f);
-      const r = await act(e.currentTarget, () => apiLangsung('apiKiraSimpan', [{ nama: v.nama, kepanjangan: v.kepanjangan, logo: bar.logo, avatar: bar.avatar }]), 'Identitas asisten tersimpan.').catch(() => null);
-      if (!r) return;
-      Object.assign(KIRA, r, { t: Date.now() }); store.set('kira', KIRA); bar.logo = bar.avatar = undefined;
-      S.settings = Object.assign({}, S.settings, { cs_nama: r.nama, cs_kepanjangan: r.kepanjangan, cs_logo_versi: r.versi }); kiraTerapkan(); CS.info = null;
-    };
-  });
-  return kartu;
-}
 function csAtur() {
   const st = S.settings || {};
-  $('#cs-isi').innerHTML = kiraForm() + `<div class="grid2" style="align-items:start"><form id="csf" novalidate>
+  $('#cs-isi').innerHTML = `<div class="grid2" style="align-items:start"><form id="csf" novalidate>
       <label class="chk" style="display:flex;margin-bottom:10px"><input type="checkbox" name="cs_aktif" ${st.cs_aktif !== 'TIDAK' ? 'checked' : ''}> Tampilkan Customer Service untuk pengguna yang login</label>
       ${F.text('cs_sapaan', 'Kalimat sapaan', st.cs_sapaan || '', { max: 200, ph: 'Halo! Saya asisten KOMPAS MR. Ada yang bisa dibantu?' })}
       ${F.text('cs_kontak', 'Kontak admin bila CS tidak tahu jawabannya', st.cs_kontak || '', { max: 120, ph: 'mis. Subbag TU & Keuangan, ext. 123' })}
@@ -3044,23 +2781,23 @@ function csPasang() {
   if (!boleh) { csTutup(); return; }
   if (ada) return;
   const b = document.createElement('button');
-  b.id = 'cs-fab'; b.className = 'cs-fab'; b.type = 'button'; b.setAttribute('aria-label', 'Tanya ' + KIRA.nama + ', asisten virtual'); b.innerHTML = `<img data-kira-avatar src="${attr(kiraAvatar())}" alt="" width="40" height="40"><span>Tanya <b data-kira-nama>${esc(KIRA.nama)}</b></span>`;
+  b.id = 'cs-fab'; b.className = 'cs-fab'; b.type = 'button'; b.setAttribute('aria-label', 'Buka Customer Service'); b.innerHTML = ic('chat') + '<span>Bantuan</span>';
   b.onclick = () => CS.buka ? csSembunyi() : csBuka();
-  document.body.appendChild(b); document.body.classList.add('cs-on');
+  document.body.appendChild(b);
 }
-function csTutup() { document.body.classList.remove('cs-on'); CS.buka = false; CS.riwayat = []; CS.info = null; const a = $('#cs-fab'), p = $('#cs-panel'); a && a.remove(); p && p.remove(); }
+function csTutup() { CS.buka = false; CS.riwayat = []; CS.info = null; const a = $('#cs-fab'), p = $('#cs-panel'); a && a.remove(); p && p.remove(); }
 function csSembunyi() { CS.buka = false; const p = $('#cs-panel'); if (p) p.hidden = true; const f = $('#cs-fab'); f && f.setAttribute('aria-expanded', 'false'); f && f.focus(); }
 async function csBuka() {
   CS.buka = true;
   let p = $('#cs-panel');
   if (!p) {
     p = document.createElement('section');
-    p.id = 'cs-panel'; p.className = 'cs-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', KIRA.nama + ' — asisten virtual KOMPAS MR');
-    p.innerHTML = `<header class="cs-h"><img class="cs-av" data-kira-avatar src="${attr(kiraAvatar())}" alt="" width="40" height="40"><div style="flex:1;min-width:0;line-height:1.3"><b data-kira-nama style="font-size:16px;letter-spacing:.03em">${esc(KIRA.nama)}</b><div class="small" data-kira-kep style="opacity:.9">${esc(KIRA.kepanjangan)}</div><div class="small" id="cs-mode" style="opacity:.75;font-size:11.5px">Asisten virtual KOMPAS MR</div></div>
+    p.id = 'cs-panel'; p.className = 'cs-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Customer Service KOMPAS MR');
+    p.innerHTML = `<header class="cs-h"><div class="cs-av">${ic('sparkle')}</div><div style="flex:1;min-width:0"><b>Customer Service</b><div class="small" id="cs-mode">Asisten KOMPAS MR</div></div>
         <button class="btn icon ghost" id="cs-baru" title="Percakapan baru" aria-label="Percakapan baru">${ic('refresh', 'sm')}</button><button class="btn icon ghost" id="cs-x" aria-label="Tutup">${ic('x')}</button></header>
       <div class="cs-body" id="cs-body" aria-live="polite"></div>
       <form class="cs-f" id="cs-f"><label class="sr-only" for="cs-q">Pertanyaan</label><textarea id="cs-q" class="in" rows="1" maxlength="800" placeholder="Tulis pertanyaan Anda…"></textarea><button class="btn pri icon" id="cs-kirim" aria-label="Kirim">${ic('send')}</button></form>
-      <p class="cs-note">Jawaban <span data-kira-nama>${esc(KIRA.nama)}</span> dibuat AI dari panduan aplikasi; bisa keliru. Jangan menulis kata sandi atau data rahasia.</p>`;
+      <p class="cs-note">Jawaban dibuat AI dari panduan aplikasi; bisa keliru. Jangan menulis kata sandi atau data rahasia.</p>`;
     document.body.appendChild(p);
     $('#cs-x', p).onclick = csSembunyi;
     $('#cs-baru', p).onclick = () => { CS.riwayat = []; CS.sesi = ''; csGambar(); $('#cs-q').focus(); };
@@ -3075,18 +2812,17 @@ async function csBuka() {
     });
   }
   p.hidden = false; $('#cs-fab').setAttribute('aria-expanded', 'true');
-  if (!CS.info) { csGambar(); try { CS.info = await api('apiCsInfo'); if (CS.info.nama) { KIRA.nama = CS.info.nama; KIRA.kepanjangan = CS.info.kepanjangan || KIRA.kepanjangan; kiraTerapkan(); } } catch (e) { CS.info = { saran: [], sapaan: '' }; } }
+  if (!CS.info) { csGambar(); try { CS.info = await api('apiCsInfo'); } catch (e) { CS.info = { saran: [], sapaan: '' }; } }
   csGambar(); setTimeout(() => $('#cs-q') && $('#cs-q').focus(), 30);
 }
 function csGambar() {
   const b = $('#cs-body'); if (!b) return;
   const i = CS.info || {};
   $('#cs-mode').textContent = i.ai === false ? 'Mode panduan (AI belum aktif)' : 'Didukung AI · menjawab dari panduan aplikasi';
-  const av = `<img class="cs-mav" data-kira-avatar src="${attr(kiraAvatar())}" alt="" width="28" height="28">`;
-  const sapa = `<div class="cs-msg a">${av}<div>${esc(i.sapaan || ('Halo, ' + ((S.me && S.me.nama) || '').split(' ')[0] + '! Saya ' + KIRA.nama + ', asisten virtual KOMPAS MR. Tanyakan cara memakai menu, alur persetujuan, atau istilah manajemen risiko.'))}</div></div>`;
+  const sapa = `<div class="cs-msg a"><div>${esc(i.sapaan || ('Halo, ' + ((S.me && S.me.nama) || '').split(' ')[0] + '! Saya asisten KOMPAS MR. Tanyakan cara memakai menu, alur persetujuan, atau istilah manajemen risiko.'))}</div></div>`;
   const saran = !CS.riwayat.length && (i.saran || []).length ? `<div class="cs-saran">${i.saran.map(s => `<button type="button" class="chip" data-saran="${attr(s)}">${esc(s)}</button>`).join('')}</div>` : '';
-  b.innerHTML = sapa + saran + CS.riwayat.map(m => `<div class="cs-msg u"><div>${esc(m.q)}</div></div>` + (m.a === null ? `<div class="cs-msg a">${av}<div class="cs-ketik" aria-label="${attr(KIRA.nama)} sedang mengetik"><i></i><i></i><i></i></div></div>`
-    : `<div class="cs-msg a${m.galat ? ' bad' : ''}">${av}<div>${m.galat ? esc(m.a) : mdLite(m.a)}${(m.sumber || []).length ? `<div class="cs-src">Rujukan: ${m.sumber.map(s => esc(s.judul)).join(' · ')}</div>` : ''}
+  b.innerHTML = sapa + saran + CS.riwayat.map(m => `<div class="cs-msg u"><div>${esc(m.q)}</div></div>` + (m.a === null ? `<div class="cs-msg a"><div class="cs-ketik" aria-label="Sedang mengetik"><i></i><i></i><i></i></div></div>`
+    : `<div class="cs-msg a${m.galat ? ' bad' : ''}"><div>${m.galat ? esc(m.a) : mdLite(m.a)}${(m.sumber || []).length ? `<div class="cs-src">Rujukan: ${m.sumber.map(s => esc(s.judul)).join(' · ')}</div>` : ''}
       ${m.id ? `<div class="cs-act"><button type="button" data-nilai="BAIK" data-id="${m.id}" aria-label="Jawaban membantu" ${m.nilai ? 'disabled' : ''} class="${m.nilai === 'BAIK' ? 'on' : ''}">👍</button><button type="button" data-nilai="BURUK" data-id="${m.id}" aria-label="Jawaban tidak membantu" ${m.nilai ? 'disabled' : ''} class="${m.nilai === 'BURUK' ? 'on' : ''}">👎</button><button type="button" data-salin="${m.id}" aria-label="Salin jawaban">${ic('copy', 'sm')}</button></div>` : ''}</div></div>`)).join('');
   b.scrollTop = b.scrollHeight;
 }
